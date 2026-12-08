@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>웹 체험판 · 100만장자되보기</title>
+<style>
+:root{
+  --bg:#ffffff; --card:#ffffff; --text:#191f28; --sub:#6b7684; --line:#eef0f3; --soft:#f9fafb;
+  --blue:#3182f6; --blue-soft:#e8f3ff; --up:#f04452; --down:#3182f6; --ok:#00a661; --ok-soft:#e5f8ef;
+  --warn:#e88a00; --warn-soft:#fff4e0; --err:#f04452; --err-soft:#ffebee; --border:#e5e8eb;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#111214; --card:#111214; --text:#eceef1; --sub:#9aa1ab; --line:#2a2d33; --soft:#22252a;
+    --blue-soft:#1d2a3d; --ok-soft:#163327; --warn-soft:#3a2d14; --err-soft:#3a1c20; --border:#2a2d33; --down:#4c9aff; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+  font-feature-settings:"tnum"}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.3px;white-space:nowrap;flex:none}
+.logo i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;font-style:normal;font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.chip.on{background:var(--ok-soft);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 4px;letter-spacing:-.2px} .card h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--sub);font-size:14px} .tiny{color:var(--sub);font-size:12.5px}
+.hero .label{color:var(--sub);font-size:14px;font-weight:600}
+.hero .total{font-size:34px;font-weight:800;letter-spacing:-.8px;margin:2px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:12.5px;color:var(--sub);font-weight:600} .stat .v{font-size:17px;font-weight:800;margin-top:2px}
+.stat .r{font-size:13px;font-weight:700}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--sub)}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.avatar{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--blue-soft);color:var(--blue)}
+.avatar.us{background:var(--warn-soft);color:var(--warn)}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12.5px;color:var(--sub)}
+.right{text-align:right;flex:none}
+.pl{font-weight:800;font-size:15.5px} .plr{font-size:12.5px;font-weight:700}
+.bar{height:4px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue);border-radius:4px}
+.bar span.hot{background:var(--warn)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:4px;vertical-align:1px}
+.badge.warn{background:var(--warn-soft);color:var(--warn)} .badge.err{background:var(--err-soft);color:var(--err)}
+.market{display:flex;gap:6px;flex-wrap:wrap}
+.mk{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;text-decoration:none;color:var(--text)}
+.mk .k{color:var(--sub);font-weight:600;margin-right:4px} .mk .v{font-weight:800}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))} .stats.three .v{white-space:nowrap} .stats.three .r{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.hold .name{white-space:normal}
+.note{display:flex;gap:8px;padding:5px 0;font-size:14.5px;line-height:1.5}
+.note .dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--line)}
+.note.up .dot{background:var(--up)} .note.down .dot{background:var(--down)}
+.note.up .tx{color:var(--up)} .note.down .tx{color:var(--down)}
+.src{font-size:11.5px;font-weight:700;color:var(--sub);background:var(--soft);padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.news{display:block;padding:6px 0;font-size:14px;line-height:1.45;color:var(--text);text-decoration:none;border-top:1px solid var(--line)}
+.news:first-child{border-top:0} .news.up{color:var(--up)} .news.down{color:var(--down)}
+.news .tag{font-size:11.5px;font-weight:800;color:var(--sub);margin-right:6px} .news .from{font-size:11.5px;color:var(--sub);margin-left:6px}
+.lead{padding:8px 0;border-top:1px solid var(--line)} .lead:first-of-type{border-top:0}
+.lead b{font-size:14px} .lead .ln{font-size:13.5px;margin-top:3px} .lead .ln .k{color:var(--sub);font-weight:700;margin-right:6px}
+.pill{display:inline-block;margin:2px 6px 2px 0;white-space:nowrap} .pill.held{font-weight:800}
+details.hold{border-top:1px solid var(--line)} details.hold:first-of-type{border-top:0}
+details.hold summary{list-style:none;cursor:pointer} details.hold summary::-webkit-details-marker{display:none}
+details.hold .row{border-top:0}
+.more{padding:0 0 12px 52px;font-size:13px;color:var(--sub)} .more a{color:var(--blue);text-decoration:none}
+.more .nw{display:block;margin-top:4px;text-decoration:none} .more .nw.up{color:var(--up)} .more .nw.down{color:var(--down)} .more .nw.flat{color:var(--text)}
+.rz{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)} .rz:first-child{border-top:0}
+.pick{display:block;width:100%;text-align:left;background:var(--soft);color:var(--text);margin-top:6px;padding:10px 12px;font-size:14px}
+.pick.on{outline:2px solid var(--blue)} .pick .tiny{margin-left:6px}
+.goalbar{height:8px;border-radius:6px;background:var(--line);margin:8px 0 4px;overflow:hidden}
+.goalbar span{display:block;height:100%;border-radius:6px;background:var(--up)} .goalbar span.neg{background:var(--down)}
+.inline{display:flex;gap:8px;align-items:center} .inline input{flex:1}
+.story{border-left:4px solid var(--blue);padding:2px 0 2px 14px}
+.story p{margin:8px 0;font-size:16px;line-height:1.65} .story p.up{color:var(--up)} .story p.down{color:var(--down)}
+.emer{border:2px solid var(--up);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.emer .head{background:var(--up);color:#fff;padding:12px 16px;font-weight:800;font-size:16px}
+.emer .body{padding:10px 16px 14px;font-size:14px} .emer .body p{margin:5px 0}
+.emer .rule{margin:6px 0;line-height:1.5}
+.alert{background:var(--err-soft);color:var(--err);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.ev{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px} .ev:first-child{border-top:0}
+.ev b{flex:none;min-width:110px}
+.qr{display:inline-block;background:#fff;border-radius:12px;padding:8px;margin-top:10px}
+.demo{background:var(--warn-soft);color:var(--text);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 12px}
+.tour li{padding-bottom:9px}
+.sig{border-left:4px solid var(--ok);padding:2px 0 2px 12px;font-size:15px;line-height:1.6;margin-top:6px}
+.sig.stop{border-color:var(--down)} .sig.warn{border-color:var(--warn)}
+.pace{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .pace:first-child{border-top:0}
+.pace b{white-space:nowrap} .pace .tiny{display:block}
+.ms{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 12px;font-size:13px;margin-top:10px;align-items:center}
+.ms .h{color:var(--sub);font-weight:700;font-size:12px} .ms .done{color:var(--up);font-weight:800}
+.jr{padding:10px 0;border-top:1px solid var(--line)} .jr:first-of-type{border-top:0}
+.jr .l{font-size:14px;line-height:1.45} .jr .s{font-size:12.5px;color:var(--sub);margin-top:3px}
+.jr .why{display:flex;gap:6px;margin-top:6px;align-items:center} .jr .why input{flex:1;min-width:0;width:auto;padding:8px 10px;font-size:14px;font-family:inherit}
+.jr .why button{flex:none;white-space:nowrap;padding:8px 12px;font-size:14px}
+.jr details.whyd summary{list-style:none;cursor:pointer;font-size:12.5px;color:var(--blue);margin-top:4px} .jr details.whyd summary::-webkit-details-marker{display:none}
+.big{font-size:26px;font-weight:800;letter-spacing:-.4px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .tag{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:12.5px}
+.tag.up{color:var(--up);font-weight:700} .tag.down{color:var(--down);font-weight:700}
+.ins{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px;line-height:1.5}
+.rl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .rl:first-child{border-top:0}
+.rl input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.rl input[type=text]{width:76px;padding:8px 10px;font-size:14px;flex:none}
+.rl .lb{flex:1}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;color:var(--sub)}
+.legend{font-size:12px;color:var(--sub);text-align:center;margin:4px 0 14px}
+.legend .u{color:var(--up);font-weight:700} .legend .d{color:var(--down);font-weight:700}
+details.settings>summary{list-style:none;cursor:pointer;font-weight:800;font-size:16px;padding:14px 4px}
+details.settings>summary::-webkit-details-marker{display:none}
+label{display:block;font-size:13.5px;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=password],input[type=time]{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:var(--card);color:var(--text);outline:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus{border-color:var(--blue)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button,.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+button.ghost,.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+button.danger{background:var(--err-soft);color:var(--err)}
+button:disabled{opacity:.5;cursor:progress}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;white-space:pre-wrap;font-size:14px;display:none}
+.msg.ok{display:block;background:var(--ok-soft);color:var(--ok)} .msg.err{display:block;background:var(--err-soft);color:var(--err)}
+.msg.info{display:block;background:var(--blue-soft);color:var(--blue)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 34px;font-size:14.5px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13px;display:grid;place-items:center}
+.ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:20px;background:var(--soft);padding:10px 14px;border-radius:12px;display:inline-block;margin:4px 0}
+.switch{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14.5px;font-weight:600}
+.switch input{width:20px;height:20px;accent-color:var(--blue)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--sub)} .kv dd{margin:0;font-weight:600;word-break:break-all}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px}
+.hidden{display:none!important} .sum{cursor:pointer;font-weight:700;font-size:16px;list-style-position:inside} details[open] .sum{margin-bottom:8px} .narrow{max-width:180px} .mt{margin:10px 0 0}
+.loading{color:var(--sub);font-size:14px;padding:24px 0}
+footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:22px}
+footer button{margin-top:10px}
+@media (max-width:480px){ .stats.three{gap:6px} .stats.three .stat{padding:10px 9px} .stats.three .v{font-size:13.5px;letter-spacing:-.3px} .stats.three .r{font-size:11.5px} .chip{font-size:11px;padding:4px 8px} main{padding:14px 12px 40px} .card{padding:18px;border-radius:14px} .hero .total{font-size:29px} .logo{font-size:18px} }
+</style><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>#quit{display:none}</style>
+</head><body><div style="position:sticky;top:0;z-index:9;background:#191F28;color:#F2F4F6;font:600 14px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;padding:10px 16px;text-align:center">🧪 웹 체험판 · 가상 계좌, 보기 전용이에요 <a href="../" style="color:#7DB1FF;margin-left:10px">← 소개 페이지</a> <a href="../#download" style="color:#7DB1FF;margin-left:10px">체험판 내려받기</a></div><main>
+
+<div class="top">
+  <div class="logo"><i>₩</i>100만장자되보기</div>
+  <div class="chips"><span class="chip" id="chipToss">토스 미연결</span><span class="chip" id="chipGm">Gmail 미연결</span><span class="chip" id="chipSch">자동 전송 꺼짐</span></div>
+</div>
+
+<!-- 처음 연결 -->
+<div class="demo hidden" id="demoBar">🧪 <b>베타 체험판</b> · 가상의 '엽 컴퍼니 체험 계좌'예요. 숫자·종목·매매는 모두 지어낸 예시이고, 토스증권·Gmail·AI에 연결하지 않아요 (키·계좌번호·메일 주소를 묻지도 저장하지도 않아요).</div>
+
+<section id="onboard" class="hidden">
+  <div class="card">
+    <h2>토스증권 연결하기</h2>
+    <p class="sub">한 번만 하면 돼요. 키는 이 컴퓨터에 암호화해서 저장하고, 이 프로그램은 <b>조회만</b> 해요.</p>
+    <ol class="steps">
+      <li>아래 IP를 복사해 두세요. 토스증권은 등록한 IP에서만 접속을 허용해요.<br>
+        <span class="ip" id="ip">확인 중…</span> <button class="ghost" id="copyIp" type="button">복사</button></li>
+      <li><a class="btn ghost" href="https://www.tossinvest.com" target="_blank" rel="noopener noreferrer">토스증권 웹 열기 ↗</a><br>
+        <span class="sub">로그인 → <b>설정 › Open API</b>에서 키 발급 → 아래쪽 <b>허용 IP 관리</b>에 IP 붙여넣기</span></li>
+      <li>발급받은 키를 붙여넣고 저장하세요.</li>
+    </ol>
+    <label for="cid">client_id <span class="tiny">tsck_live_로 시작</span></label>
+    <input id="cid" type="text" autocomplete="off" spellcheck="false" placeholder="tsck_live_...">
+    <label for="sec">client_secret <span class="tiny">tssk_live_로 시작</span></label>
+    <input id="sec" type="password" autocomplete="off" spellcheck="false" placeholder="tssk_live_...">
+    <div class="btns"><button id="saveToss" type="button">연결 테스트하고 저장</button></div>
+    <div class="msg" id="tossMsg"></div>
+  </div>
+</section>
+
+<!-- 대시보드 -->
+<section id="dash" class="hidden">
+  <div class="card hidden" id="tourCard"><h2>👋 3분 둘러보기</h2>
+    <ol class="steps tour">
+      <li><b>📌 어제 한눈에</b> — 아침 7시 메일 맨 위. 이것만 읽어도 어제 무슨 일이 있었는지 알 수 있게 써요.</li>
+      <li><b>📜 오늘의 규칙 신호</b> — 내가 정한 투자 규칙으로 본 '오늘 사도 되나'.</li>
+      <li><b>🏁 100만장자 로드맵</b> — 100만 달러까지 언제 닿는지 세 가지 속도로.</li>
+      <li><b>🧾 세금 코치</b> — 해외주식 양도세 추정과 연말 절세 제안 (팔 종목·마감일까지).</li>
+      <li><b>📝 매매일지</b> — 새 매매마다 이유를 묻고 30일 뒤 채점해요. 아래에서 이유를 직접 적어 보세요.</li>
+      <li><b>📊 월간 운용 보고서</b> — 한 달을 펀드 보고서처럼 (매달 1일 메일).</li>
+      <li><b>🎮 모의투자</b> — 가상 1,000만 원으로 직접 사고팔아 보세요.</li>
+    </ol>
+    <h3>📨 메일 미리보기 <span class="tiny">핸드폰 Gmail로 오는 모양 그대로</span></h3>
+    <div class="btns" id="demoPreviews"></div>
+    <p class="tiny mt">정식 버전은 토스증권 Open API(읽기 전용) 키를 연결하면 내 계좌로 매일 아침 이 메일을 보내요. 주문 기능은 아예 없어요.</p>
+  </div>
+  <div class="card hero" id="heroCard"><div class="loading">불러오는 중… (주도주·실현손익까지 모으느라 10초쯤 걸려요)</div></div>
+  <div class="emer hidden" id="emerCard"><div class="head" id="emerHead"></div><div class="body" id="emerBody"></div></div>
+  <div class="card" id="storyCard"><h2>📌 어제 한눈에</h2><div class="story" id="story"></div></div>
+  <div class="card" id="goalCard"><h2 id="goalTitle">🎯 이번 달 목표</h2><div id="goal"></div></div>
+  <div class="card hidden" id="sigCard"><h2>📜 오늘의 규칙 신호</h2><div class="sig" id="sig"></div><p class="tiny mt">내가 정한 투자 규칙으로 본 오늘 · 규칙은 설정에서 바꿔요 (주문을 막지는 않아요)</p></div>
+  <div class="card" id="notesCard"><h2>🧑‍💼 애널리스트 한마디<span class="src" id="notesSrc"></span></h2><div id="notes"></div><p class="tiny mt" id="notesTip"></p></div>
+  <div class="card hidden" id="rmCard"><h2>🏁 100만장자 로드맵<span class="src" id="rmTarget"></span></h2><div id="roadmap"></div></div>
+  <div class="card hidden" id="taxCard"><h2>🧾 세금 코치<span class="src" id="taxYear"></span></h2><div id="tax"></div></div>
+  <div class="card" id="calCard"><h2>📅 앞으로 7일 일정</h2><div id="cal"></div><p class="tiny mt" id="calNote"></p></div>
+  <div class="card"><h2>📈 시장</h2><div class="market" id="market"></div><div class="mt" id="heads"></div></div>
+  <div class="card" id="leadCard"><h2>🔥 그날 주도주</h2><p class="tiny">거래대금 상위 중 오른 종목 · ★ 내 종목</p><div id="leaders"></div></div>
+  <div class="card" id="crowdCard"><h2>🗣️ 오늘의 커뮤니티</h2><p class="tiny">미국 종목은 Stocktwits 글, 국내 종목은 개인·외국인·기관 수급으로 봐요</p><div id="crowd"></div></div>
+  <div class="card"><h2>💼 내 종목</h2><p class="tiny" id="holdSub"></p><div id="holdings"></div><p class="tiny mt" id="cash"></p></div>
+  <div class="card" id="rzCard"><h2>💰 실현손익 · 매매 복기</h2><div id="realized"></div><p class="tiny mt" id="rzNote"></p><div id="review"></div></div>
+  <div class="card hidden" id="jrCard"><h2>📝 매매일지</h2><p class="tiny">새 매매가 생기면 이유를 물어보고, 30일 뒤 주가로 채점해요 · 일지는 이 PC에만 저장</p><div id="journal"></div></div>
+  <div class="card" id="repCard"><h2>📊 엽 컴퍼니 월간 운용 보고서</h2><p class="sub">한 달 성과·종목별 기여·규칙·위험·로드맵을 펀드 보고서처럼 정리해요. 매달 첫 아침 브리핑 뒤에 메일로도 와요.</p>
+    <div class="btns" id="repBtns"></div><div class="msg" id="repMsg"></div></div>
+  <div class="card" id="paperCard"><h2>🎮 모의투자<span class="src">가상 계좌 · 실제 주문 아님</span></h2>
+    <div id="paperNew" class="hidden">
+      <p class="sub">실제 시세로 가상 돈을 굴려 보는 연습장이에요. 시작 금액과 월 목표 수익률을 정하세요.</p>
+      <label for="pStart">시작 금액</label><input id="pStart" class="narrow" type="text" value="1000만" autocomplete="off">
+      <label for="pGoal">월 목표 수익률 (%)</label><input id="pGoal" class="narrow" type="text" value="5" autocomplete="off">
+      <div class="btns"><button id="pCreate" type="button">모의 계좌 만들기</button></div>
+    </div>
+    <div id="paperMain" class="hidden">
+      <div id="pHero"></div>
+      <h3>주문</h3>
+      <div class="inline"><input id="pQ" type="text" autocomplete="off" spellcheck="false" placeholder="종목 이름·코드·티커 (예: 삼성전자, AAPL)"><button class="ghost" id="pFind" type="button">찾기</button></div>
+      <div id="pList"></div>
+      <div id="pSel" class="hidden">
+        <p class="sub mt" id="pSelName"></p>
+        <div class="inline"><input id="pSize" type="text" autocomplete="off" placeholder="10주 · 50만원 · 전부"><button id="pBuy" type="button">매수</button><button class="danger" id="pSell" type="button">매도</button></div>
+      </div>
+      <div class="msg" id="pMsg"></div>
+      <h3>보유</h3><div id="pPos"></div>
+      <h3>최근 거래</h3><div id="pTrades"></div>
+      <details class="mt"><summary class="tiny">모의 계좌 새로 시작하기</summary>
+        <label for="pStart2">시작 금액</label><input id="pStart2" class="narrow" type="text" value="1000만" autocomplete="off">
+        <label for="pGoal2">월 목표 수익률 (%)</label><input id="pGoal2" class="narrow" type="text" value="5" autocomplete="off">
+        <div class="btns"><button class="danger" id="pReset" type="button">지금 계좌 지우고 새로 시작</button></div></details>
+      <p class="tiny mt">가정: 주문하는 순간 현재가로 전부 체결 · 내 토스증권 수수료율 · 국내 매도세 0.20% · 미국 주식은 지금 환율(중간값). 장이 닫혀 있으면 마지막 가격이에요.<br>핸드폰에서는 브리핑 메일에 답장: <b>모의 매수 삼성전자 10주</b> · <b>모의 매도 AAPL 전부</b> · <b>모의</b></p>
+    </div>
+  </div>
+  <div class="legend"><span class="u">빨강</span> 오름·좋은 소식 · <span class="d">파랑</span> 내림·나쁜 소식 · 투자 권유가 아닌 참고용이에요</div>
+  <div class="msg" id="dashMsg"></div>
+</section>
+
+<details class="settings hidden" id="settings"><summary>⚙️ 설정 <span class="tiny">받는 곳 · 아침 자동 전송 · AI 애널리스트 · 보안</span></summary>
+<!-- 핸드폰으로 받기 -->
+<section id="phone">
+  <div class="card" id="gmCard">
+    <h2>📧 핸드폰으로 받기 — Gmail</h2>
+    <p class="sub">메일 <b>제목</b>에 내 계좌 총평가금액·손익률을 넣어서, 핸드폰 Gmail 알림에서 바로 보여요.</p>
+    <div id="gmSetup">
+      <ol class="steps">
+        <li><a class="btn ghost" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">Google 2단계 인증 켜기 ↗</a><br>
+          <span class="sub">이미 켜져 있으면 건너뛰세요.</span></li>
+        <li><a class="btn ghost" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">앱 비밀번호 만들기 ↗</a><br>
+          <span class="sub">앱 이름에 '100만장자되보기'를 넣으면 <b>16자리 비밀번호</b>가 나와요. 그걸 복사하세요.</span></li>
+        <li>아래에 Gmail 주소와 앱 비밀번호를 넣고 <b>연결 테스트</b>를 누르세요. 테스트 메일이 가요.</li>
+      </ol>
+      <label for="gmUser">Gmail 주소</label>
+      <input id="gmUser" type="text" autocomplete="off" spellcheck="false" placeholder="myname@gmail.com">
+      <label for="gmPass">앱 비밀번호 <span class="tiny">Google 계정 비밀번호가 아니에요</span></label>
+      <input id="gmPass" type="password" autocomplete="off" spellcheck="false" placeholder="abcd efgh ijkl mnop">
+      <label for="gmTo">받는 주소 <span class="tiny">비워두면 위 주소로 받아요</span></label>
+      <input id="gmTo" type="text" autocomplete="off" spellcheck="false" placeholder="(선택)">
+      <div class="btns"><button id="gmSave" type="button">연결 테스트하고 저장</button></div>
+    </div>
+    <div id="gmDone" class="hidden">
+      <dl class="kv"><dt>받는 주소</dt><dd id="gmWho"></dd><dt>핸드폰 조작</dt><dd id="gmAgent"></dd></dl>
+      <div class="lock">📱<div><b>핸드폰에서 조작하기</b> — 받은 브리핑 메일에 <b>답장</b>으로 한 줄만 보내세요. 몇 분 안에 PC가 처리하고 결과를 메일로 알려줘요.<br>
+        <b>지금</b> (바로 받기) · <b>시간 07:30</b> · <b>평일</b> / <b>매일</b> · <b>끄기</b> / <b>켜기</b> · <b>상태</b> · <b>도움말</b></div></div>
+      <div class="btns"><button class="ghost" id="gmReset" type="button">다른 주소로 바꾸기</button></div>
+    </div>
+    <div class="msg" id="gmMsg"></div>
+  </div>
+
+
+  <div class="card" id="goalsSet">
+    <h2>🎯 목표·손실 한도</h2>
+    <p class="sub">실계좌 이번 달 수익률을 목표와 비교하고, 손실 한도를 넘으면 브리핑 맨 위와 메일 제목에 ⚠️로 알려줘요.</p>
+    <label for="gGoal">월 목표 수익률 (%)</label><input id="gGoal" class="narrow" type="text" autocomplete="off">
+    <label for="gMonth">월 손실 한도 (−%)</label><input id="gMonth" class="narrow" type="text" autocomplete="off">
+    <label for="gStock">종목 손실 한도 (평단 대비 −%)</label><input id="gStock" class="narrow" type="text" autocomplete="off">
+    <label class="switch"><input type="checkbox" id="gIntra"> 낮에도 알림 (9시~23시, 30분마다 확인 · 같은 경고는 하루 한 번)</label>
+    <h3>🚨 하루 비상 알림</h3>
+    <p class="sub">계좌가 <b>하루에</b> 크게 빠지면 빨간 🚨 비상 메일(원인·시장 상황·비상 수칙)이 따로 와요. 10분마다 확인해요.</p>
+    <label for="gE1">1차 비상 (하루 −%)</label><input id="gE1" class="narrow" type="text" autocomplete="off">
+    <label for="gE2">2차 비상 (하루 −%)</label><input id="gE2" class="narrow" type="text" autocomplete="off">
+    <label class="switch"><input type="checkbox" id="gNight"> 밤에도 비상 알림 (미국장 시간 포함)</label>
+    <div class="lock">🔔<div><b>비상 알림만 다른 소리로 받기</b> — 핸드폰 Gmail 앱 › 설정 › 내 계정 › <b>라벨 관리</b> › <b>'100만장자되보기 비상'</b> › 라벨 동기화 '최근 30일' · <b>라벨 알림 켜기</b> · 알림음을 경보음으로. (첫 비상 메일이 온 뒤에 라벨이 보여요)</div></div>
+    <div class="btns"><button id="gSave" type="button">저장</button></div>
+    <div class="msg" id="gMsg"></div>
+  </div>
+
+  <div class="card" id="rulesSet">
+    <h2>📜 내 투자 규칙</h2>
+    <p class="sub">매매가 생길 때마다, 그리고 아침마다 이 규칙을 지켰는지 확인해요. 물타기·월 손실 숫자는 위 '목표·손실 한도' 값을 따라요.</p>
+    <div id="rulesList"></div>
+    <label class="switch"><input type="checkbox" id="jrOn"> 📝 새 매매가 생기면 이유를 묻는 메일 받기 (매매일지)</label>
+    <div class="btns"><button id="rulesSave" type="button">규칙 저장</button></div>
+    <div class="msg" id="rulesMsg"></div>
+  </div>
+
+  <div class="card" id="rmSet">
+    <h2>🏁 100만장자 로드맵 목표</h2>
+    <label for="rmT">목표 금액</label><input id="rmT" type="text" autocomplete="off" placeholder="100만 달러 · $1,000,000 · 20억">
+    <label for="rmM">매달 넣는 돈 (비우면 토스증권 입금 기록으로 자동 계산)</label><input id="rmM" class="narrow" type="text" autocomplete="off" placeholder="예: 50만">
+    <div class="btns"><button id="rmSave" type="button">목표 저장</button></div>
+    <div class="msg" id="rmMsg"></div>
+  </div>
+
+  <div class="card" id="phoneCard">
+    <h2>📲 핸드폰으로 보기 · 홈 화면 위젯 앱</h2>
+    <p class="sub">집 와이파이에 연결된 핸드폰에서 이 PC 화면을 <b>보기 전용</b>으로 열고, 홈 화면 위젯 앱을 연결해요. 집 밖에서는 열리지 않아요(위젯은 마지막 값을 보여줘요).</p>
+    <label class="switch"><input type="checkbox" id="phoneOn"> 핸드폰으로 보기 켜기</label>
+    <div id="phoneOnBox" class="hidden">
+      <div class="qr" id="phoneQr"></div>
+      <ol class="steps mt">
+        <li>핸드폰을 <b>집 와이파이</b>에 연결하고, 카메라로 위 QR을 찍으세요. 브리핑 화면이 열려요.</li>
+        <li>그 화면 아래 <b>위젯 앱 받기</b> → 설치 <span class="tiny">('출처를 알 수 없는 앱' 허용이 필요해요)</span></li>
+        <li><b>위젯 앱에 이 PC 연결하기</b>를 누르고, 앱에서 <b>홈 화면에 위젯 추가</b></li>
+      </ol>
+      <p class="mono" id="phoneUrl"></p>
+      <div class="lock">🛡️<div>처음 켤 때 <b>Windows 방화벽</b> 창이 뜨면 '개인 네트워크'에 체크하고 <b>액세스 허용</b>을 누르세요.<br>같은 와이파이에서 이 주소(비밀값 포함)를 아는 기기만 볼 수 있어요. 링크가 새어 나갔다면 아래 버튼으로 바꾸세요.</div></div>
+      <div class="btns"><button class="ghost" id="phoneRotate" type="button">새 링크 만들기 (예전 링크 막기)</button></div>
+    </div>
+    <div class="msg" id="phoneMsg"></div>
+  </div>
+
+  <div class="card" id="widgetCard">
+    <h2>📧 Gmail 위젯 (앱 설치 없이)</h2>
+    <p class="sub">브리핑 메일에 Gmail 라벨 <b id="wLabel"></b>을 붙여요. 갤럭시의 Gmail 위젯을 이 라벨로 두면, 홈 화면에서 아침마다 <b>내 계좌 한 줄(메일 제목)</b>이 보이고 누르면 브리핑이 열려요.</p>
+    <ol class="steps">
+      <li>핸드폰 홈 화면 빈 곳을 <b>길게 누르기 → 위젯</b></li>
+      <li><b>Gmail</b>을 찾아 목록(받은편지함) 위젯을 홈 화면에 놓기</li>
+      <li>계정을 고르고, 폴더에서 라벨 <b id="wLabel2"></b> 선택 <span class="tiny">(첫 브리핑이 온 뒤에 목록에 보여요)</span></li>
+    </ol>
+    <label class="switch"><input type="checkbox" id="widgetOn"> 브리핑에 위젯 라벨 붙이기</label>
+    <p class="tiny">따로 앱을 깔거나 외부 서버를 쓰지 않아요 — Gmail 앱의 기본 위젯이에요. 받는 주소를 다른 주소로 정했다면 라벨을 붙일 수 없어요.</p>
+    <div class="msg" id="wMsg"></div>
+  </div>
+
+  <div class="card" id="schCard">
+    <h2>⏰ 아침 자동 전송</h2>
+    <p class="sub">이 컴퓨터가 매일 정해진 시간에 Gmail로 보내요. 꺼져 있던 날은 켜지면 바로 보내요.</p>
+    <label for="schTime">보낼 시간</label>
+    <input id="schTime" class="narrow" type="time" value="07:00">
+    <label class="switch"><input type="checkbox" id="schWeek"> 평일(월~금)만 보내기</label>
+    <div class="btns"><button id="schOn" type="button">자동 전송 켜기</button><button class="ghost" id="schOff" type="button">끄기</button>
+      <button class="ghost" id="sendNow" type="button">지금 한 번 보내보기</button></div>
+    <div class="msg" id="schMsg"></div>
+  </div>
+</section>
+
+<!-- AI 애널리스트 -->
+<section id="aiSec">
+  <div class="card" id="aiCard">
+    <h2>🤖 AI 애널리스트 <span class="tiny">(선택)</span></h2>
+    <p class="sub">Claude API 키를 넣으면 매일 아침 <b>Claude</b>가 지수·시황 뉴스·주도주·내 종목을 보고 애널리스트 코멘트를 써 줘요. 키가 없으면 정해진 규칙으로 쓴 메모가 가요.</p>
+    <div class="lock">🔐<div><b>보내는 것</b>: 지수 등락률, 뉴스 제목, 주도주, 내 종목 이름·비중·수익률·수급, 커뮤니티 공개 글 일부<br><b>안 보내는 것</b>: 계좌번호, 금액, 수량, 토스·Gmail 키<br>요금은 Anthropic 계정에 청구돼요 (하루 약 50~150원).</div></div>
+    <div id="aiSetup">
+      <label for="aiKey">Claude API 키 <span class="tiny">sk-ant- 로 시작 · console.anthropic.com › API Keys</span></label>
+      <input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+      <div class="btns"><button id="aiSave" type="button">키 확인하고 저장</button></div>
+    </div>
+    <div id="aiDone" class="hidden">
+      <dl class="kv"><dt>키</dt><dd id="aiWho"></dd><dt>모델</dt><dd id="aiModel"></dd></dl>
+      <div class="btns"><button class="ghost" id="aiReset" type="button">AI 끄기 (키 삭제)</button></div>
+    </div>
+    <label class="switch"><input type="checkbox" id="newsOn"> 내 종목 뉴스·커뮤니티 찾기</label>
+    <p class="tiny">켜 두면 보유 종목 <b>이름</b>을 Google 뉴스에, 미국 종목 <b>티커</b>를 Stocktwits에 보내 최근 기사와 글을 찾아요. 계좌·금액·수량은 보내지 않아요.</p>
+    <label for="krWatch">국장에서 볼 종목 <span class="tiny">종목코드 6자리, 쉼표로 · 주도주·토스 인기·커뮤니티는 이 종목만 보여요</span></label>
+    <input id="krWatch" type="text" autocomplete="off" spellcheck="false" placeholder="005930, 000660">
+    <p class="tiny">기본: 005930 삼성전자, 000660 SK하이닉스 · 갖고 있지 않아도 수급을 봐요</p>
+    <div class="btns"><button class="ghost" id="krSave" type="button">국장 관심 종목 저장</button></div>
+    <div class="msg" id="aiMsg"></div>
+  </div>
+</section>
+
+<!-- 보안 -->
+<section id="security">
+  <div class="card">
+    <h2>🔒 보안</h2>
+    <dl class="kv">
+      <dt>토스 키</dt><dd id="secId"></dd>
+      <dt>저장 방식</dt><dd id="secHow"></dd>
+      <dt>저장 위치</dt><dd id="secDir"></dd>
+    </dl>
+    <div class="lock">🛡️<div>이 프로그램은 토스증권 API 중 <b>조회 기능만</b> 호출하도록 코드에 고정돼 있어요 (잔고·거래내역·순위·종목 정보). 주문·정정·취소는 코드에 아예 없어요.<br>
+      키와 토큰은 화면에 다시 표시되지 않고, 각 키는 자기 서비스(토스증권·Gmail·Claude)로만 전송돼요.</div></div>
+    <div class="btns"><button class="ghost" id="changeKey" type="button">토스 키 바꾸기</button>
+      <button class="ghost" id="openDir" type="button">설정 폴더 열기</button>
+      <button class="danger" id="wipe" type="button">모든 연결 해제</button></div>
+    <div class="msg" id="secMsg"></div>
+  </div>
+</section>
+
+</details>
+
+<footer><div id="ver"></div><button class="ghost" id="quit" type="button">프로그램 종료</button></footer>
+</main>
+
+<script>
+(() => {
+  const DATA = {"state": {"version": "2.4.0", "demo": true, "ip": null, "dir": "%LOCALAPPDATA%\\MillionaireDemo", "storage": "내 계정만 읽을 수 있는 파일(권한 600)", "toss": {"connected": true, "client_id": "••••••demo"}, "gmail": {"connected": false, "to": "", "agent": false}, "ai": {"connected": false, "key": "", "model": "claude-opus-5-5"}, "news_on": true, "goals": {"goal": "5", "month_limit": "-5", "stock_limit": "-8", "emergency1": "-5", "emergency2": "-8", "intraday": true, "emergency_night": true}, "widget_on": true, "widget_label": "100만장자되보기", "phone": {"on": false, "apk": false, "agent": false}, "kr_watch": "005930, 000660", "rules": [{"id": "weight", "on": true, "label": "한 종목 비중 30%까지", "v": 30, "linked": false}, {"id": "avgdown", "on": true, "label": "평단보다 8% 넘게 빠진 종목은 더 사지 않기 (물타기 금지)", "v": null, "linked": true}, {"id": "monthstop", "on": true, "label": "이번 달 손익이 −5% 아래면 그달엔 새로 사지 않기", "v": null, "linked": true}, {"id": "emergency", "on": true, "label": "🚨 비상인 날엔 사지 않기", "v": null, "linked": false}, {"id": "trades", "on": true, "label": "하루 매매 3번까지", "v": 3, "linked": false}, {"id": "leverage", "on": true, "label": "레버리지·인버스 ETF는 전체의 10%까지", "v": 10, "linked": false}], "journal_on": true, "roadmap": {"target": "100만 달러", "monthly": ""}, "schedule": {"enabled": false, "supported": false, "time": "07:00", "weekdays_only": false}}, "dashboard": {"ok": true, "account": "••••••0000", "fx": "1,385원", "summary": {"total": "25,967,421원", "daily": "+166,497원", "daily_rate": "+0.65%", "daily_num": 166496.92, "pl": "+1,205,521원", "pl_rate": "+4.87%", "pl_num": 1205521.2499995844}, "realized": {"month_label": "12월", "year_label": "2026년", "month": "+77,700원", "month_num": 77700.25, "month_count": 1, "year": "+3,896,796원", "year_num": 3896795.76, "dividend": "47,832원", "recent": [{"name": "SK하이닉스", "date": "12/02", "pnl": "+77,700원", "n": 77700.25, "rate": "+8.40%"}, {"name": "엔비디아", "date": "10/09", "pnl": "+288,090원", "n": 288090.41, "rate": "+35.32%"}, {"name": "팔란티어", "date": "08/30", "pnl": "+3,284,568원", "n": 3284568.0, "rate": "+132.87%"}, {"name": "애플", "date": "06/11", "pnl": "+246,437원", "n": 246437.1, "rate": "+11.00%"}], "note": "결제일 기준 추정"}, "notes": [{"tone": "up", "text": "미장 주도 업종: 반도체 +2.1% · 소프트웨어 +1.2% / 돈이 몰린 종목 엔비디아 +2.2%"}, {"tone": "up", "text": "내 종목이 주도주에 있어요: 삼성전자, 엔비디아, 애플"}, {"tone": "down", "text": "삼성전자: 외국인 4일 연속 순매도 (5일 −27.0만주, 기관 −2.1만주)"}, {"tone": "up", "text": "엔비디아: Stocktwits 글이 평소보다 크게 늘었어요 — 뉴스 확인"}], "notes_src": "rule", "ai_error": null, "heads": [{"tag": "미장", "title": "[체험판 예시] 미국 증시, 반도체 강세에 상승 마감", "url": "https://news.google.com/search?q=%EB%89%B4%EC%9A%95%EC%A6%9D%EC%8B%9C&hl=ko&gl=KR&ceid=KR%3Ako", "source": "체험판 예시", "tone": "up"}, {"tag": "국장", "title": "[체험판 예시] 코스피, 외국인 매도에 약보합 마감", "url": "https://news.google.com/search?q=%EC%BD%94%EC%8A%A4%ED%94%BC+%EB%A7%88%EA%B0%90&hl=ko&gl=KR&ceid=KR%3Ako", "source": "체험판 예시", "tone": ""}, {"tag": "거시", "title": "[체험판 예시] 달러 강세 이어져… 환율 1,380원대", "url": "https://news.google.com/search?q=%ED%99%98%EC%9C%A8&hl=ko&gl=KR&ceid=KR%3Ako", "source": "체험판 예시", "tone": "up"}, {"tag": "미장", "title": "[체험판 예시] 나스닥, AI 기대감에 기술주 반등", "url": "https://news.google.com/search?q=%EB%82%98%EC%8A%A4%EB%8B%A5&hl=ko&gl=KR&ceid=KR%3Ako", "source": "체험판 예시", "tone": "up"}, {"tag": "국장", "title": "[체험판 예시] 조선·방산주 강세 지속", "url": "https://news.google.com/search?q=%EC%A1%B0%EC%84%A0+%EB%B0%A9%EC%82%B0&hl=ko&gl=KR&ceid=KR%3Ako", "source": "체험판 예시", "tone": "up"}], "leaders": [{"market": "국장", "sectors": [], "weak": null, "stocks": [{"name": "삼성전자", "v": "+1.13%", "n": 0.0113, "held": true}], "gainers": []}, {"market": "미장", "sectors": [{"name": "반도체", "v": "+2.10%", "n": 0.021}, {"name": "소프트웨어", "v": "+1.20%", "n": 0.012}], "weak": {"name": "전기차", "v": "−1.60%"}, "stocks": [{"name": "엔비디아", "v": "+2.21%", "n": 0.0221, "held": true}, {"name": "애플", "v": "+0.87%", "n": 0.0087, "held": true}, {"name": "팔란티어", "v": "+6.10%", "n": 0.061, "held": false}], "gainers": [{"name": "슈퍼마이크로", "v": "+12.00%", "n": 0.12, "held": false}]}], "items": [{"name": "삼성전자", "market": "KR", "qty": "120", "avg": "68,500원", "last": "71,200원", "daily_rate": "+1.13%", "daily_num": 0.0113, "pl": "+324,000원", "pl_krw": "+324,000원", "pl_rate": "+3.94%", "pl_num": 324000.0, "weight": "32.90%", "weight_num": 0.32902766577177933, "hot": true, "warnings": [], "flow": "외국인 5일 −27.0만주 · 기관 −2.1만주", "news": [{"title": "[체험판 예시] 삼성전자, 메모리 가격 반등 기대감", "url": "https://news.google.com/search?q=%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "up", "source": "체험판 예시"}], "links": [{"name": "네이버 종목토론실", "url": "https://finance.naver.com/item/board.naver?code=005930"}]}, {"name": "엔비디아", "market": "US", "qty": "25", "avg": "$118.00", "last": "$141.50", "daily_rate": "+2.21%", "daily_num": 0.0221, "pl": "+$587.50", "pl_krw": "+813,688원", "pl_rate": "+19.92%", "pl_num": 587.5, "weight": "18.87%", "weight_num": 0.18867632071860044, "hot": false, "warnings": [], "flow": "", "news": [{"title": "[체험판 예시] 엔비디아, 데이터센터 수요 호조", "url": "https://news.google.com/search?q=%EC%97%94%EB%B9%84%EB%94%94%EC%95%84+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "up", "source": "체험판 예시"}], "links": [{"name": "Stocktwits", "url": "https://stocktwits.com/symbol/NVDA"}]}, {"name": "테슬라", "market": "US", "qty": "9", "avg": "$386.67", "last": "$330.00", "daily_rate": "−1.74%", "daily_num": -0.0174, "pl": "−$510.00", "pl_krw": "−706,350원", "pl_rate": "−14.66%", "pl_num": -510.0000000003, "weight": "15.84%", "weight_num": 0.15840810531003344, "hot": false, "warnings": [], "flow": "", "news": [{"title": "[체험판 예시] 테슬라, 인도량 우려에 약세", "url": "https://news.google.com/search?q=%ED%85%8C%EC%8A%AC%EB%9D%BC+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "down", "source": "체험판 예시"}], "links": [{"name": "Stocktwits", "url": "https://stocktwits.com/symbol/TSLA"}]}, {"name": "애플", "market": "US", "qty": "12", "avg": "$205.00", "last": "$232.00", "daily_rate": "+0.87%", "daily_num": 0.0087, "pl": "+$324.00", "pl_krw": "+448,740원", "pl_rate": "+13.17%", "pl_num": 324.0, "weight": "14.85%", "weight_num": 0.1484875977047586, "hot": false, "warnings": [], "flow": "", "news": [{"title": "[체험판 예시] 애플, 신제품 판매 순항", "url": "https://news.google.com/search?q=%EC%95%A0%ED%94%8C+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "", "source": "체험판 예시"}], "links": [{"name": "Stocktwits", "url": "https://stocktwits.com/symbol/AAPL"}]}, {"name": "SK하이닉스", "market": "KR", "qty": "15", "avg": "185,000원", "last": "192,500원", "daily_rate": "−1.29%", "daily_num": -0.0129, "pl": "+112,500원", "pl_krw": "+112,500원", "pl_rate": "+4.05%", "pl_num": 112500.0, "weight": "11.12%", "weight_num": 0.1111970253881101, "hot": false, "warnings": [], "flow": "외국인 5일 +19.0만주 · 기관 −2.1만주", "news": [{"title": "[체험판 예시] SK하이닉스, 실적 발표 앞두고 관망", "url": "https://news.google.com/search?q=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "", "source": "체험판 예시"}], "links": [{"name": "네이버 종목토론실", "url": "https://finance.naver.com/item/board.naver?code=000660"}]}, {"name": "프로셰어즈 울트라프로 QQQ", "market": "US", "qty": "15", "avg": "$70.00", "last": "$80.25", "daily_rate": "+2.61%", "daily_num": 0.0261, "pl": "+$153.75", "pl_krw": "+212,944원", "pl_rate": "+14.64%", "pl_num": 153.75, "weight": "6.42%", "weight_num": 0.06420328510671809, "hot": false, "warnings": [], "flow": "", "news": [{"title": "[체험판 예시] 나스닥 3배 레버리지 ETF 거래 급증", "url": "https://news.google.com/search?q=%ED%94%84%EB%A1%9C%EC%85%B0%EC%96%B4%EC%A6%88+%EC%9A%B8%ED%8A%B8%EB%9D%BC%ED%94%84%EB%A1%9C+QQQ+%EC%A3%BC%EA%B0%80&hl=ko&gl=KR&ceid=KR%3Ako", "tone": "", "source": "체험판 예시"}], "links": [{"name": "Stocktwits", "url": "https://stocktwits.com/symbol/TQQQ"}]}], "crowd": {"lines": [{"name": "엔비디아", "market": "US", "tone": "up", "text": "글 180개 · 강세 68% · 화제어 earnings, datacenter, ai", "held": true, "url": "https://stocktwits.com/symbol/NVDA", "source": "Stocktwits", "ai": null}, {"name": "테슬라", "market": "US", "tone": "down", "text": "글 210개 · 강세 38% · 화제어 deliveries, margin, robotaxi", "held": true, "url": "https://stocktwits.com/symbol/TSLA", "source": "Stocktwits", "ai": null}, {"name": "애플", "market": "US", "tone": "", "text": "글 90개 · 강세 55% · 화제어 iphone, services", "held": true, "url": "https://stocktwits.com/symbol/AAPL", "source": "Stocktwits", "ai": null}, {"name": "프로셰어즈 울트라프로 QQQ", "market": "US", "tone": "up", "text": "글 60개 · 강세 62% · 화제어 nasdaq, rally", "held": true, "url": "https://stocktwits.com/symbol/TQQQ", "source": "Stocktwits", "ai": null}, {"name": "삼성전자", "market": "KR", "tone": "down", "text": "개인 5일 +29.1만주 · 외국인 −27.0만주 · 기관 −2.1만주 · 개인만 사는 중 (외국인·기관은 매도) — 주의 · 개인 순매수 3위 · 외국인 순매도 4위", "held": true, "url": "", "source": "토스증권 수급", "ai": null}, {"name": "SK하이닉스", "market": "KR", "tone": "", "text": "개인 5일 +29.1만주 · 외국인 +19.0만주 · 기관 −2.1만주 · 외국인 순매수 2위", "held": true, "url": "", "source": "토스증권 수급", "ai": null}], "toss_hot": [{"market": "국장", "stocks": [{"name": "삼성전자", "v": "+1.13%", "n": 0.0113, "held": true}, {"name": "SK하이닉스", "v": "−1.29%", "n": -0.0129, "held": true}]}, {"market": "미장", "stocks": [{"name": "테슬라", "v": "−1.74%", "n": -0.0174, "held": true}, {"name": "엔비디아", "v": "+2.21%", "n": 0.0221, "held": true}, {"name": "팔란티어", "v": "+6.10%", "n": 0.061, "held": false}, {"name": "디렉시온 반도체 3배", "v": "+6.40%", "n": 0.064, "held": false}, {"name": "애플", "v": "+0.87%", "n": 0.0087, "held": true}]}]}, "paper": {"total": "9,995,722원", "ret": "−0.04%", "ret_n": -0.0004278, "cash": "3,297,491원", "start": "10,000,000원", "month": 12, "month_ret": "−2.58%", "month_n": -0.025758089668615983, "goal": "+5%", "goal_w": 0.0, "goal_hit": false, "days_left": 18, "need": "+0.42%", "target": "10,773,000원", "annual": "80%", "line": "9,995,722원 (−0.04%) · 12월 −2.58% / 목표 +5% · 남은 18거래일, 하루 +0.42%씩", "positions": [{"symbol": "005930", "name": "삼성전자", "market": "KR", "q": "40", "avg": "71,211원", "last": "71,200원", "value": "2,848,000원", "pnl": "−427원", "pnl_n": -427.0, "rate": "−0.01%", "weight": "28.49%"}, {"symbol": "NVDA", "name": "엔비디아", "market": "US", "q": "12", "avg": "196,174원", "last": "$141.50", "value": "2,351,730원", "pnl": "−2,352원", "pnl_n": -2352.0, "rate": "−0.10%", "weight": "23.53%"}, {"symbol": "AAPL", "name": "애플", "market": "US", "q": "4.663579", "avg": "321,641원", "last": "$232.00", "value": "1,498,501원", "pnl": "−1,499원", "pnl_n": -1499.0, "rate": "−0.10%", "weight": "14.99%"}], "trades": ["애플 4.663579주 매수 @ $232.00 · 1,500,000원 (수수료 1,499원)", "엔비디아 12주 매수 @ $141.50 · 2,354,082원 (수수료 2,352원)", "삼성전자 40주 매수 @ 71,200원 · 2,848,427원 (수수료 427원)"], "trade_times": ["12/08 00:47", "12/08 00:47", "12/08 00:47"]}, "story": [{"tone": "up", "text": "어젯밤 미국 증시는 크게 올랐어요 (S&P500 +0.9%, 나스닥100 +1.3%). 반도체는 +2.1%로 더 강했어요. 대표 뉴스: '[체험판 예시] 미국 증시, 반도체 강세에 상승 마감'"}, {"tone": "down", "text": "어제 코스피는 0.4% 내렸어요 (코스닥 −0.7%). 외국인이 3,210억 원어치 팔았고, 개인은 2,100억 원어치 샀어요."}, {"tone": "up", "text": "달러는 1,385원으로 하루 새 0.4% 올랐어요."}, {"tone": "up", "text": "내 계좌는 하루 새 0.7% 올라 17만원 늘었어요. 가장 많이 오른 건 프로셰어즈 울트라프로 QQQ(+2.6%), 가장 많이 내린 건 테슬라(−1.7%)예요."}, {"tone": "up", "text": "이번 달은 +1.0%(+27만원)로, 목표 +5%까지 4.0% 남았어요."}, {"tone": "down", "text": "⚠️ 테슬라가 평단보다 −14.7%로 종목 손실 한도(−8%)를 넘었어요."}, {"tone": "", "text": "🧾 올해 미국 주식 세금 예상 약 320,475원 (이익 +3,956,703원 − 공제 250만 원). 올해분으로 넣으려면 미국 주식은 12/30(미국 날짜)까지 팔아야 해요."}, {"tone": "", "text": "🏁 100만장자까지 2.1% (어제보다 +0.03%p) · 다음 목표 1억까지 7,130만 원."}], "month": {"month": 12, "ret": "+1%", "n": 0.009559484062033032, "pnl": "+271,751원", "goal": "+5%", "w": 19.1, "hit": false, "remain": "4.0%", "days_left": 18, "need": "+0.22%", "limit": "−5%", "breach": false, "fresh": false, "since": ""}, "alerts": ["⚠️ 테슬라가 평단보다 −14.7%로 종목 손실 한도(−8%)를 넘었어요."], "emergency": null, "events": [{"when": "12/10(목) 새벽 4시", "title": "미국 FOMC 금리 결정"}], "cal_missing": [2027], "review": {"count": 4, "wins": 4, "win_rate": "100%", "avg_win": "+46.90%", "avg_loss": "-", "payoff": "-", "best": "팔란티어 +3,284,568원", "worst": "SK하이닉스 +77,700원", "verdict": "올해 판 종목은 모두 이익이었어요. 다만 손실 중인 종목을 오래 들고 있지 않은지 함께 보세요."}, "market": [{"k": "S&P500", "v": "+0.94%", "n": 0.009395848490008296, "url": ""}, {"k": "나스닥100", "v": "+1.31%", "n": 0.013102842679798332, "url": ""}, {"k": "다우", "v": "+0.52%", "n": 0.005205222288591216, "url": ""}, {"k": "반도체", "v": "+2.13%", "n": 0.02130686629856715, "url": ""}, {"k": "코스피", "v": "−0.41%", "n": -0.004100858757104309, "url": ""}, {"k": "코스닥", "v": "−0.68%", "n": -0.0068034616012627724, "url": ""}, {"k": "달러 1,385원", "v": "+0.40%", "n": 0.003986951794128224, "url": ""}], "cash": "2,150,000원 / $420.00", "tax": {"year": 2026, "gain": "+3,956,703원", "gain_n": 3956702.98, "taxable": "1,456,703원", "tax": "320,475원", "tax_n": 320475.0, "room": "0원", "room_n": 0.0, "sales": 3, "used_w": 100.0, "ideas": ["손실 중인 종목을 연내에 팔면 그 손실만큼 과세 대상 이익이 줄어 세금이 최대 약 137,483원 줄어요: 테슬라(−624,924원). 계속 갖고 싶으면 팔았다가 다시 사도 돼요 (수수료는 들어요)."], "deadline": "미국 12/30 장 마감까지 (한국 시간 12/31 아침 6시쯤) · 22일 남음 — 여유 있게 며칠 전에 하세요", "season": true, "notes": [], "note": "추정치예요: 토스증권 거래만, 이동평균법, 거래 환율 기준. 실제 신고 전에 토스증권 양도세 계산기나 국세청 홈택스로 확인하세요. 신고·납부는 다음 해 5월이에요.", "losers": ["테슬라 −624,924원"], "winners": ["엔비디아 +896,839원", "애플 +605,393원", "프로셰어즈 울트라프로 QQQ +214,793원"]}, "signal": {"go": true, "text": "⚠️ 규칙상 살 수 있어요. 단, 삼성전자는 비중 33%라 더 사지 않기 · 테슬라는 평단 −14.7%라 더 사지 않기.", "items": ["삼성전자는 비중 33%라 더 사지 않기", "테슬라는 평단 −14.7%라 더 사지 않기"]}, "roadmap": {"target": "100만 달러 (지금 환율로 약 13.8억 원)", "assets": "2,870만 원", "w": 2.07, "pct": "2.1%", "change": "+0.03%p", "change_n": 0.0002743380866425993, "monthly": "766,667원", "monthly_src": "최근 6개월 평균 순입금", "paces": [{"key": "goal", "label": "목표 페이스 (월 +5%)", "date": "2032년 11월", "span": "5년 11개월", "na": false}, {"key": "mine", "label": "내 실제 페이스 (월 +0.7%, 최근 2개월)", "date": "2054년 5월", "span": "27년 5개월", "na": false}, {"key": "safe", "label": "보수적 (연 7%, 시장 평균에 가까운 속도)", "date": "2059년 11월", "span": "32년 11개월", "na": false}], "milestones": [{"label": "1억", "done": false, "goal": "2028년 8월", "mine": "2031년 11월", "safe": "2032년 4월"}, {"label": "3억", "done": false, "goal": "2030년 5월", "mine": "2039년 8월", "safe": "2041년 5월"}, {"label": "5억", "done": false, "goal": "2031년 3월", "mine": "2044년 2월", "safe": "2046년 12월"}, {"label": "10억", "done": false, "goal": "2032년 5월", "mine": "2050년 12월", "safe": "2055년 7월"}, {"label": "🏁 최종 목표", "done": false, "goal": "2032년 11월", "mine": "2054년 5월", "safe": "2059년 11월"}], "next": {"label": "1억", "left": "7,130만 원", "w": 28.7}, "honest": "월 +5%를 1년 이어가면 연 80%예요. 세계 최고 수준의 펀드도 어려운 속도라 보수적 페이스도 같이 보세요."}, "journal": {"items": [{"id": "9CE54", "date": "12/07", "line": "프로셰어즈 울트라프로 QQQ 5주 매수 · $78.00 · 약 54만원", "side": "BUY", "reason": "", "tags": [], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "", "score_n": 0, "hit": null, "live": "+2.9%", "live_n": 0.028846153846153848, "after": "산 뒤"}, {"id": "85A48", "date": "12/02", "line": "SK하이닉스 5주 매도 · 201,000원 · 약 100만원 · 실현 +77,700원", "side": "SELL", "reason": "HBM 뉴스 보고 익절", "tags": ["뉴스·이슈", "익절"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "", "score_n": 0, "hit": null, "live": "−4.2%", "live_n": 0.04228855721393035, "after": "판 뒤"}, {"id": "8BEEA", "date": "11/08", "line": "테슬라 3주 매수 · $360.00 · 약 150만원", "side": "BUY", "reason": "많이 떨어져서 싸다고 생각", "tags": ["저가 매수"], "rule": "⚠️ 물타기 (평단 −8% 아래)", "broke": true, "old": false, "score": "", "score_n": 0, "hit": null, "live": "−8.3%", "live_n": -0.08333333333333333, "after": "산 뒤"}, {"id": "06237", "date": "10/09", "line": "엔비디아 5주 매도 · $160.00 · 약 110만원 · 실현 +288,090원", "side": "SELL", "reason": "세금 생각해서 일부 익절", "tags": ["익절", "세금"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "+5.5%", "score_n": -0.055, "hit": false, "live": "", "live_n": 0, "after": "판 뒤"}, {"id": "4E292", "date": "09/24", "line": "프로셰어즈 울트라프로 QQQ 10주 매수 · $66.00 · 약 91만원", "side": "BUY", "reason": "그냥 감으로", "tags": ["충동"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "−3.2%", "score_n": -0.032, "hit": false, "live": "", "live_n": 0, "after": "산 뒤"}, {"id": "1002C", "date": "09/09", "line": "엔비디아 10주 매수 · $144.00 · 약 199만원", "side": "BUY", "reason": "카톡 리딩방 추천", "tags": ["남의 추천"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "−4.7%", "score_n": -0.047, "hit": false, "live": "", "live_n": 0, "after": "산 뒤"}, {"id": "6288A", "date": "08/30", "line": "팔란티어 100주 매도 · $42.00 · 약 576만원 · 실현 +3,284,568원", "side": "SELL", "reason": "목표 수익 달성, 비중 줄이기", "tags": ["비중 조절"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "−6%", "score_n": 0.06, "hit": true, "live": "", "live_n": 0, "after": "판 뒤"}, {"id": "3440D", "date": "07/11", "line": "삼성전자 40주 매수 · 73,500원 · 약 294만원", "side": "BUY", "reason": "지지선 확인하고 차트 보고 추가", "tags": ["차트"], "rule": "⚠️ 비중 30% 넘김", "broke": true, "old": false, "score": "−1.5%", "score_n": -0.015, "hit": false, "live": "", "live_n": 0, "after": "산 뒤"}, {"id": "9CD44", "date": "06/11", "line": "애플 8주 매도 · $228.00 · 약 249만원 · 실현 +246,437원", "side": "SELL", "reason": "목표가 도달해서 익절", "tags": ["익절"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "+2.1%", "score_n": -0.021, "hit": false, "live": "", "live_n": 0, "after": "판 뒤"}, {"id": "094D6", "date": "05/22", "line": "SK하이닉스 20주 매수 · 185,000원 · 약 370만원", "side": "BUY", "reason": "HBM 수주 뉴스", "tags": ["뉴스·이슈"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "+3%", "score_n": 0.03, "hit": true, "live": "", "live_n": 0, "after": "산 뒤"}, {"id": "5B7A7", "date": "05/02", "line": "테슬라 6주 매수 · $400.00 · 약 324만원", "side": "BUY", "reason": "급등해서 따라 샀어요", "tags": ["추격 매수"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "−11.2%", "score_n": -0.112, "hit": false, "live": "", "live_n": 0, "after": "산 뒤"}, {"id": "768DD", "date": "04/12", "line": "팔란티어 100주 매수 · $18.00 · 약 242만원", "side": "BUY", "reason": "유튜브에서 추천해서", "tags": ["남의 추천"], "rule": "✅ 규칙 모두 지킴", "broke": false, "old": false, "score": "−8.9%", "score_n": -0.089, "hit": false, "live": "", "live_n": 0, "after": "산 뒤"}], "need": 1, "insights": ["'실적·가치' 이유 매매는 30일 뒤 +9.6%, '남의 추천'은 −6.8%예요. '남의 추천' 매매를 줄이세요."], "tags": [{"tag": "실적·가치", "avg": "+9.6%", "n": 2, "hit": 2, "avg_n": 0.096}, {"tag": "비중 조절", "avg": "+6%", "n": 1, "hit": 1, "avg_n": 0.06}, {"tag": "분할·적립", "avg": "+4.1%", "n": 1, "hit": 1, "avg_n": 0.041}, {"tag": "저가 매수", "avg": "+4.1%", "n": 1, "hit": 1, "avg_n": 0.041}, {"tag": "뉴스·이슈", "avg": "+3%", "n": 1, "hit": 1, "avg_n": 0.03}, {"tag": "차트", "avg": "−1.5%", "n": 1, "hit": 0, "avg_n": -0.015}, {"tag": "충동", "avg": "−3.2%", "n": 1, "hit": 0, "avg_n": -0.032}, {"tag": "익절", "avg": "−3.8%", "n": 2, "hit": 0, "avg_n": -0.038}, {"tag": "세금", "avg": "−5.5%", "n": 1, "hit": 0, "avg_n": -0.055}, {"tag": "남의 추천", "avg": "−6.8%", "n": 2, "hit": 0, "avg_n": -0.068}, {"tag": "추격 매수", "avg": "−11.2%", "n": 1, "hit": 0, "avg_n": -0.112}], "discipline": "2/2건 (100%)", "buys": {"n": 9, "avg": "−0.4%", "n_up": 4, "avg_n": -0.0035555555555555557}, "sells": {"n": 3, "avg": "+0.5%", "n_up": 2, "avg_n": 0.005333333333333333}, "scored": 12, "total": 15}, "report": {"prev": "2026-11", "prev_label": "2026년 11월", "cur": "2026-12", "cur_label": "2026년 12월"}}};
+  const NOPE = "웹 체험판은 보기 전용이에요. 바꾸기·저장·모의투자는 내려받은 베타 체험판(Windows)에서 해 볼 수 있어요.";
+  window.fetch = async (url) => {
+    const p = new URL(String(url), location.href).pathname.replace(/^.*(\/api\/)/, "/api/");
+    const body = p === "/api/state" ? DATA.state : p === "/api/dashboard" ? DATA.dashboard
+      : p === "/api/ping" ? {ok: true} : {ok: false, error: NOPE};
+    return new Response(JSON.stringify(body), {status: 200, headers: {"Content-Type": "application/json"}});
+  };
+})();
+</script>
+<script>
+"use strict";
+const T = "web";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "flat";
+const show = (el, on) => $(el).classList.toggle("hidden", !on);
+function msg(id, kind, text){ const m=$(id); m.className = "msg " + kind; m.textContent = text; }
+async function api(path, body){
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST",
+    headers: {"X-Setup-Token": T, "Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body)});
+  if (!r.ok && r.status !== 200) return {ok:false, error:"요청이 거부됐어요 (" + r.status + ")"};
+  return r.json();
+}
+async function busy(btn, fn){ btn.disabled = true; try { return await fn(); } catch(e){ return {ok:false, error:"프로그램과 연결이 끊겼어요. 다시 실행해 주세요."}; } finally { btn.disabled = false; } }
+
+let S = {};
+function renderState(){
+  const t = S.toss || {}, s = S.schedule || {};
+  $("chipToss").textContent = t.connected ? "토스 연결됨" : "토스 미연결"; $("chipToss").classList.toggle("on", !!t.connected);
+  const m = S.gmail || {}, any = !!m.connected;
+  $("chipGm").textContent = m.connected ? "Gmail 연결됨" : "Gmail 미연결"; $("chipGm").classList.toggle("on", !!m.connected);
+  show("gmSetup", !m.connected); show("gmDone", !!m.connected); $("gmWho").textContent = m.to || "";
+  $("gmAgent").textContent = m.agent ? "도우미 실행 중 (답장 명령 받는 중)" : "도우미 꺼짐 — 이 PC를 다시 켜거나 Gmail을 다시 연결하면 켜져요";
+  show("sendNow", any);
+  $("chipSch").textContent = s.enabled ? "매일 " + s.time + (s.weekdays_only ? " (평일)" : "") : "자동 전송 꺼짐"; $("chipSch").classList.toggle("on", !!s.enabled);
+  show("onboard", !t.connected); show("dash", !!t.connected); show("settings", !!t.connected);
+  if (t.connected && !any) $("settings").open = true;
+  const a = S.ai || {};
+  show("aiSetup", !a.connected); show("aiDone", !!a.connected); $("aiWho").textContent = a.key || ""; $("aiModel").textContent = a.model || "";
+  $("newsOn").checked = S.news_on !== false;
+  const G = S.goals || {};
+  if (document.activeElement && !["gGoal", "gMonth", "gStock", "gE1", "gE2"].includes(document.activeElement.id)) {
+    $("gGoal").value = G.goal || "5"; $("gMonth").value = String(G.month_limit || "-5").replace("-", "");
+    $("gStock").value = String(G.stock_limit || "-8").replace("-", ""); $("gIntra").checked = G.intraday !== false;
+    $("gE1").value = String(G.emergency1 || "-5").replace("-", ""); $("gE2").value = String(G.emergency2 || "-8").replace("-", "");
+    $("gNight").checked = G.emergency_night !== false; }
+  renderPhone(S.phone || {});
+  if (!document.activeElement || !String(document.activeElement.id || "").startsWith("r")) {
+    renderRules(S.rules); const R = S.roadmap || {}; $("rmT").value = R.target || ""; $("rmM").value = R.monthly || ""; }
+  $("jrOn").checked = S.journal_on !== false;
+  $("widgetOn").checked = S.widget_on !== false; $("wLabel").textContent = "'" + (S.widget_label || "") + "'"; $("wLabel2").textContent = "'" + (S.widget_label || "") + "'";
+  if (document.activeElement !== $("krWatch")) $("krWatch").value = S.kr_watch || "";
+  if (S.ip) { $("ip").textContent = S.ip; } else { $("ip").textContent = "자동 확인 실패"; $("ip").title = "브라우저에서 '내 IP 확인'을 검색하세요"; }
+  if (s.time) $("schTime").value = s.time; $("schWeek").checked = !!s.weekdays_only;
+  $("schOn").textContent = s.enabled ? "시간 바꿔서 다시 저장" : "자동 전송 켜기"; show("schOff", !!s.enabled);
+  if (!any) msg("schMsg", "info", "먼저 위에서 Gmail을 연결해 주세요."); else if (!s.supported) msg("schMsg", "err", "이 운영체제에서는 자동 전송을 지원하지 않아요 (Windows·Mac 지원).");
+  else $("schMsg").className = "msg";
+  $("schOn").disabled = !any || !s.supported;
+  $("secId").textContent = t.client_id || "-"; $("secHow").textContent = S.storage || ""; $("secDir").textContent = S.dir || "";
+  $("ver").textContent = "100만장자되보기 v" + (S.version || "") + (S.demo ? " · 🧪 베타 체험판" : "");
+  if (S.demo) {
+    show("demoBar", true); show("tourCard", true);
+    ["gmCard", "widgetCard", "phoneCard", "schCard", "aiSec", "security", "onboard"].forEach(id => show(id, false));
+    $("chipToss").textContent = "🧪 체험 계좌"; $("chipGm").textContent = "메일 꺼짐(체험판)"; $("chipSch").textContent = "자동 전송 꺼짐(체험판)";
+    const P = [["brief", "☀️ 아침 브리핑"], ["emergency", "🚨 비상 알림"], ["journal", "📝 매매일지 질문"], ["report", "📊 월간 보고서"]];
+    $("demoPreviews").innerHTML = P.map(([k, label], i) => `<a class="btn ${i ? "ghost" : ""}" href="preview/${k}.html" target="_blank" rel="noopener noreferrer">${label}</a>`).join("");
+  }
+}
+
+const tcls = t => t === "up" ? "up" : t === "down" ? "down" : "";
+function renderDash(d){
+  const s = d.summary, rz = d.realized;
+  $("heroCard").innerHTML = `<div class="label">내 계좌 ${esc(d.account)} · 총 평가금액</div>
+    <div class="total">${esc(s.total)}</div>
+    <div class="stats three">
+      <div class="stat"><div class="k">어제</div><div class="v ${cls(s.daily_num)}">${esc(s.daily)}</div><div class="r ${cls(s.daily_num)}">${esc(s.daily_rate)}</div></div>
+      <div class="stat"><div class="k">총 수익</div><div class="v ${cls(s.pl_num)}">${esc(s.pl)}</div><div class="r ${cls(s.pl_num)}">${esc(s.pl_rate)}</div></div>
+      <div class="stat"><div class="k">실현 ${rz ? esc(rz.month_label) : ""}</div><div class="v ${rz ? cls(rz.month_num) : "flat"}">${rz ? esc(rz.month) : "-"}</div><div class="r flat">${rz ? "올해 " + esc(rz.year) : "계산 못 함"}</div></div>
+    </div>
+    <div class="btns"><button class="ghost" id="heroSend" type="button">📱 지금 핸드폰으로 보내기</button></div><div class="msg" id="heroMsg"></div>`;
+  if (S.demo) { $("heroSend").outerHTML = `<a class="btn ghost" href="preview/brief.html" target="_blank" rel="noopener noreferrer">📨 이 계좌로 온 아침 메일 미리보기</a>`; }
+  else $("heroSend").onclick = () => sendNow($("heroSend"), "heroMsg");
+  const em = d.emergency;
+  show("emerCard", !!em);
+  if (em) {
+    $("emerHead").textContent = (em.level >= 2 ? "🚨🚨 2차 비상" : "🚨 비상") + ` · 하루 ${em.rate} (${em.pnl})`;
+    $("emerBody").innerHTML = em.contrib.map(c => `<p>· ${esc(c)}</p>`).join("") + `<p><b>${esc(em.verdict)}</b></p>`
+      + `<p class="up"><b>🧭 투자 총괄의 비상 수칙</b></p>` + em.rules.map((r, i) => `<div class="rule">${i + 1}. ${esc(r)}</div>`).join("");
+  }
+  $("story").innerHTML = (d.story || []).map(x => `<p class="${tcls(x.tone)}">${esc(x.text)}</p>`).join("") || '<p class="sub">아직 정리할 내용이 없어요.</p>';
+  const m = d.month;
+  show("goalCard", !!m);
+  if (m) {
+    $("goalTitle").textContent = `🎯 ${m.month}월 목표 ${m.goal}`;
+    $("goal").innerHTML = m.fresh ? `<p class="sub">오늘부터 기록을 시작했어요. 내일 아침부터 이번 달 진행률이 보여요.</p>` + (d.alerts || []).map(a => `<div class="alert">${esc(a)}</div>`).join("") : `<div class="total">${esc(m.ret)} <span class="r ${cls(m.n)}">${esc(m.pnl)}</span></div>
+      <div class="sub">${m.hit ? "🎯 이번 달 목표 달성" : `목표까지 ${esc(m.remain)} · 남은 ${m.days_left}거래일${m.need ? `, 하루 ${esc(m.need)}씩` : ""}`}</div>
+      <div class="goalbar"><span class="${m.n < 0 ? "neg" : ""}" data-w="${Math.max(2, m.w)}"></span></div>
+      <div class="tiny">손익 기준(평가손익 변화 + 실현손익 + 배당) · 월 손실 한도 ${esc(m.limit)}${m.since ? ` · ${esc(m.since)}부터 계산` : ""}</div>`
+      + (d.alerts || []).map(a => `<div class="alert">${esc(a)}</div>`).join("");
+    document.querySelectorAll("#goal .goalbar span[data-w]").forEach(el => { el.style.width = el.dataset.w + "%"; });
+  }
+  show("calCard", (d.events || []).length > 0 || (d.cal_missing || []).length > 0);
+  $("cal").innerHTML = (d.events || []).map(e => `<div class="ev"><b>${esc(e.when)}</b><span>${esc(e.title)}</span></div>`).join("") || '<p class="sub">앞으로 7일 안에 큰 일정이 없어요.</p>';
+  $("calNote").textContent = "FOMC·한국은행 금리 결정(공식 일정표), 휴장(토스증권)" + ((d.cal_missing || []).length ? ` · ${d.cal_missing.join(", ")}년 일정표 업데이트 필요` : "");
+  $("notes").innerHTML = d.notes.map(n => `<div class="note ${tcls(n.tone)}"><span class="dot"></span><span class="tx">${esc(n.text)}</span></div>`).join("") || '<p class="sub">메모가 없어요.</p>';
+  $("notesSrc").textContent = d.notes_src === "ai" ? "AI · 오늘 아침" : "규칙 메모";
+  $("notesTip").textContent = d.ai_error ? "⚠️ " + d.ai_error : (S.ai && S.ai.connected ? (d.notes_src === "ai" ? "" : "AI 코멘트는 아침 브리핑(또는 '지금 보내기') 때 새로 받아요.") : "설정 › AI 애널리스트에서 Claude 키를 넣으면 AI가 코멘트를 써 줘요.");
+  $("market").innerHTML = d.market.map(m => m.url
+      ? `<a class="mk" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer"><span class="k">${esc(m.k)}</span><span class="v ${cls(m.n)}">${esc(m.v)}</span></a>`
+      : `<span class="mk"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></span>`).join("");
+  $("heads").innerHTML = d.heads.map(h => `<a class="news ${tcls(h.tone)}" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer"><span class="tag">${esc(h.tag)}</span>${esc(h.title)}<span class="from">${esc(h.source)}</span></a>`).join("");
+  const pills = arr => arr.map(x => `<span class="pill ${x.held ? "held" : ""}">${esc(x.name)}${x.held ? "★" : ""} <b class="${cls(x.n)}">${esc(x.v)}</b></span>`).join("");
+  show("leadCard", d.leaders.length > 0);
+  $("leaders").innerHTML = d.leaders.map(l => `<div class="lead"><b>${esc(l.market)}</b>
+      ${l.sectors.length ? `<div class="ln"><span class="k">업종</span>${pills(l.sectors)}${l.weak ? `<span class="pill">약세 ${esc(l.weak.name)} <b class="down">${esc(l.weak.v)}</b></span>` : ""}</div>` : ""}
+      ${l.stocks.length ? `<div class="ln"><span class="k">주도</span>${pills(l.stocks)}</div>` : ""}
+      ${l.gainers.length ? `<div class="ln"><span class="k">급등</span>${pills(l.gainers)}</div>` : ""}</div>`).join("");
+  const cr = d.crowd || {lines: [], toss_hot: []};
+  show("crowdCard", cr.lines.length > 0 || cr.toss_hot.length > 0);
+  $("crowd").innerHTML = cr.toss_hot.map(g => `<div class="lead"><div class="ln"><span class="k">토스 투자자 많이 거래 · ${esc(g.market)}</span>${pills(g.stocks)}</div></div>`).join("")
+    + cr.lines.map(x => { const t = (x.ai && x.ai.tone) || x.tone; return `<div class="note ${tcls(t)}"><span class="dot"></span><span><b>${esc(x.name)}</b>${x.held === false ? ' <span class="tiny">(관심)</span>' : ""} <span class="tx">${esc(x.ai ? x.ai.text : x.text)}</span>
+      ${x.url ? `<a class="tiny" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.source)} ↗</a>` : `<span class="tiny">${esc(x.source)}</span>`}
+      ${x.ai ? `<br><span class="tiny">${esc(x.text)}</span>` : ""}</span></div>`; }).join("");
+  $("holdSub").textContent = `${d.items.length}종목 · 미국 주식은 원/달러 ${d.fx} 기준 원화 환산 · 누르면 수급·뉴스·커뮤니티`;
+  $("holdings").innerHTML = d.items.map(i => `<details class="hold"><summary><div class="row">
+      <div class="avatar ${i.market === "US" ? "us" : ""}">${esc(i.market)}</div>
+      <div class="grow"><div class="name">${esc(i.name)}${i.hot ? '<span class="badge warn">비중 큼</span>' : ""}${i.warnings.map(w => `<span class="badge err">${esc(w)}</span>`).join("")}</div>
+        <div class="meta">어제 <span class="${cls(i.daily_num)}">${esc(i.daily_rate)}</span> · 비중 ${esc(i.weight)}</div></div>
+      <div class="right"><div class="pl ${cls(i.pl_num)}">${esc(i.pl_krw)}</div><div class="plr ${cls(i.pl_num)}">${esc(i.pl_rate)}</div></div>
+    </div></summary><div class="more">
+      ${esc(i.qty)}주 · 평단 ${esc(i.avg)} · 현재 ${esc(i.last)}${i.market === "US" ? " · " + esc(i.pl) : ""}
+      ${i.flow ? `<br>${esc(i.flow)}` : ""}
+      ${i.news.map(n => `<a class="nw ${tcls(n.tone) || "flat"}" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">📰 ${esc(n.title)} <span class="tiny">${esc(n.source)}</span></a>`).join("")}
+      ${i.links.length ? `<br>${i.links.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">💬 ${esc(x.name)} ↗</a>`).join(" · ")}` : ""}
+    </div></details>`).join("") || '<p class="sub">보유 종목이 없어요.</p>';
+  $("cash").textContent = d.cash ? "매수 가능 현금: " + d.cash : "";
+  renderPaper(d.paper);
+  show("rzCard", !!rz);
+  if (rz) {
+    $("realized").innerHTML = `<div class="rz"><span>${esc(rz.month_label)} (${rz.month_count}건)</span><b class="${cls(rz.month_num)}">${esc(rz.month)}</b></div>
+      <div class="rz"><span>${esc(rz.year_label)}</span><b class="${cls(rz.year_num)}">${esc(rz.year)}</b></div>
+      ${rz.dividend ? `<div class="rz"><span>올해 배당</span><b>${esc(rz.dividend)}</b></div>` : ""}
+      ${rz.recent.map(x => `<div class="rz"><span>${esc(x.name)} <span class="tiny">${esc(x.date)} 결제</span></span><span class="${cls(x.n)}">${esc(x.pnl)} <span class="tiny">${esc(x.rate)}</span></span></div>`).join("")}`;
+    $("rzNote").textContent = rz.note + " · 매도 금액 − 이동평균 매입원가 (수수료·세금 반영)";
+  }
+  const rv = d.review;
+  $("review").innerHTML = rv ? `<h3>📝 매매 복기 (올해)</h3>
+      <div class="rz"><span>매도 ${rv.count}번 · 이긴 매매</span><b>${rv.wins}번 (${esc(rv.win_rate)})</b></div>
+      <div class="rz"><span>평균 이익 / 평균 손실</span><b><span class="up">${esc(rv.avg_win)}</span> / <span class="down">${esc(rv.avg_loss)}</span></b></div>
+      <div class="rz"><span>손익비 (평균 이익 ÷ 평균 손실)</span><b>${esc(rv.payoff)}</b></div>
+      <div class="rz"><span>가장 큰 이익 · 손실</span><span>${esc(rv.best)} · ${esc(rv.worst)}</span></div>
+      <p class="sub mt">${esc(rv.verdict)}</p>` : "";
+  if (rv) show("rzCard", true);
+  renderSignal(d.signal); renderRoadmap(d.roadmap); renderTax(d.tax); renderJournal(d.journal); renderReport(d.report);
+}
+
+function setBars(root){ document.querySelectorAll(root + " [data-w]").forEach(el => { el.style.width = el.dataset.w + "%"; }); }
+function renderSignal(g){
+  show("sigCard", !!g); if (!g) return;
+  $("sig").className = "sig" + (!g.go ? " stop" : (g.items && g.items.length ? " warn" : ""));
+  $("sig").textContent = g.text;
+}
+function renderRoadmap(v){
+  show("rmCard", !!v); if (!v) return;
+  $("rmTarget").textContent = "목표 " + v.target;
+  $("roadmap").innerHTML = `<div><span class="big">${esc(v.pct)}</span> <span class="r ${cls(v.change_n)}">${v.change ? "어제보다 " + esc(v.change) : ""}</span></div>
+    <div class="sub">지금 ${esc(v.assets)}${v.next ? ` · 다음 목표 <b>${esc(v.next.label)}</b>까지 ${esc(v.next.left)}` : " · 🏁 최종 목표 도달!"}</div>
+    <div class="goalbar"><span data-w="${Math.max(1, v.w)}"></span></div>
+    ${v.paces.map(x => `<div class="pace"><span>${esc(x.label)}</span><b>${x.date ? esc(x.date) + ` <span class="tiny">${esc(x.span)}</span>` : `<span class="tiny">${esc(x.span)}</span>`}</b></div>`).join("")}
+    <div class="ms"><span class="h">중간 목표</span><span class="h">목표 페이스</span><span class="h">내 페이스</span><span class="h">보수적</span>
+    ${v.milestones.map(m => m.done ? `<span class="done">✅ ${esc(m.label)}</span><span class="done">도달</span><span></span><span></span>`
+      : `<span>${esc(m.label)}</span><span>${esc(m.goal || "-")}</span><span>${esc(m.mine || "-")}</span><span>${esc(m.safe || "-")}</span>`).join("")}</div>
+    <p class="tiny mt">매달 넣는 돈 ${esc(v.monthly)} (${esc(v.monthly_src)}) 가정 · 단순 복리 계산이라 미래를 약속하지 않아요.${v.honest ? " " + esc(v.honest) : ""}</p>`;
+  setBars("#roadmap");
+}
+function renderTax(v){
+  show("taxCard", !!v); if (!v) return;
+  $("taxYear").textContent = v.year + "년 해외주식 양도세 (추정)";
+  $("tax").innerHTML = `<div class="stats three">
+      <div class="stat"><div class="k">올해 미국 주식 이익</div><div class="v ${cls(v.gain_n)}">${esc(v.gain)}</div><div class="r flat">매도 ${v.sales}건 · 환차손익 포함</div></div>
+      <div class="stat"><div class="k">남은 공제</div><div class="v">${esc(v.room)}</div><div class="r flat">연 250만 원까지 세금 없음</div></div>
+      <div class="stat"><div class="k">예상 세금 (22%)</div><div class="v">${esc(v.tax)}</div><div class="r flat">다음 해 5월 신고</div></div></div>
+    <div class="goalbar"><span class="${v.tax_n ? "" : "neg"}" data-w="${Math.max(2, v.used_w)}"></span></div>
+    <div class="tiny">공제 사용 ${Math.round(v.used_w)}%</div>
+    ${v.ideas.map(x => `<div class="ins">💡 ${esc(x)}</div>`).join("")}
+    ${v.deadline ? `<p class="sub mt">⏰ 올해분 마감: ${esc(v.deadline)}</p>` : ""}
+    ${v.losers.length ? `<p class="tiny mt">지금 팔면 손실: ${v.losers.map(esc).join(" · ")}</p>` : ""}
+    ${v.winners.length ? `<p class="tiny">지금 팔면 이익: ${v.winners.map(esc).join(" · ")}</p>` : ""}
+    ${v.notes.map(x => `<p class="sub mt">${esc(x)}</p>`).join("")}
+    <p class="tiny mt">${esc(v.note)}</p>`;
+  setBars("#tax");
+}
+function renderJournal(j){
+  show("jrCard", !!j && (j.total > 0)); if (!j) return;
+  const head = [];
+  if (j.discipline) head.push(`이번 달 규칙 지킨 매매 <b>${esc(j.discipline)}</b>`);
+  if (j.buys) head.push(`산 뒤 30일 평균 <b class="${cls(j.buys.avg_n)}">${esc(j.buys.avg)}</b> (${j.buys.n}건)`);
+  if (j.sells) head.push(`판 뒤 30일 평균 <b class="${cls(-j.sells.avg_n)}">${esc(j.sells.avg)}</b> (${j.sells.n}건${j.sells.avg_n > 0 ? ", 판 뒤 더 오름" : j.sells.avg_n < 0 ? ", 잘 판 편" : ""})`);
+  $("journal").innerHTML = (head.length ? `<p class="sub">${head.join(" · ")}</p>` : "")
+    + j.insights.map(x => `<div class="ins">💡 ${esc(x)}</div>`).join("")
+    + (j.tags.length ? `<div class="tagrow">${j.tags.map(t => `<span class="tag ${cls(t.avg_n)}">${esc(t.tag)} ${esc(t.avg)} · ${t.n}건</span>`).join("")}</div><p class="tiny">이유별 30일 성적 (산 건은 30일 뒤 수익률, 판 건은 판 뒤 하락률)</p>` : "")
+    + `<h3>최근 매매${j.need ? ` <span class="badge warn">이유 없음 ${j.need}건</span>` : ""}</h3>`
+    + j.items.map(x => `<div class="jr"><div class="l"><b>${esc(x.date)}</b> ${esc(x.line)}</div>
+        <div class="s">${x.rule ? esc(x.rule) + " · " : ""}${x.score ? `${esc(x.after)} 30일 <b class="${x.hit ? "up" : "down"}">${esc(x.score)}</b> ${x.hit ? "✅ 맞은 판단" : "❌ 빗나간 판단"}` : (x.live ? `${esc(x.after)} 지금까지 <b class="${cls(x.live_n)}">${esc(x.live)}</b>${x.side === "SELL" ? (x.live_n > 0 ? " (잘 판 편)" : x.live_n < 0 ? " (아쉬운 편)" : "") : ""} · 30일 뒤 채점` : "")}${x.old ? " · 이 프로그램을 쓰기 전 매매" : ""}</div>
+        ${x.reason ? `<div class="s">이유: ${esc(x.reason)}${x.tags.length ? " · " + x.tags.map(esc).join(", ") : ""}</div>`
+          : (() => { const box = `<div class="why"><input type="text" id="why_${esc(x.id)}" maxlength="120" placeholder="왜 ${x.side === "BUY" ? "샀" : "팔았"}어요? 예: 실적 좋아서, 유튜브 추천, 그냥"><button class="ghost" type="button" data-jid="${esc(x.id)}">적기</button></div>`;
+              return x.old ? `<details class="whyd"><summary>✏️ 이유 적기 (선택)</summary>${box}</details>` : box; })()}</div>`).join("");
+  document.querySelectorAll("#journal button[data-jid]").forEach(b => b.onclick = () => busy(b, async () => {
+    const id = b.dataset.jid, text = $("why_" + id).value.trim(); if (!text) return;
+    const d = await api("/api/journal/reason", {id, text});
+    if (d.ok) { const box = b.closest("details.whyd") || b.parentElement; box.outerHTML = `<div class="s">이유: ${esc(d.reason)}${d.tags.length ? " · " + d.tags.map(esc).join(", ") : ""}</div>`; }
+    else alert(d.error);
+  }));
+}
+function renderReport(r){
+  if (!r) return;
+  $("repBtns").innerHTML = `<a class="btn" href="report-${esc(r.prev)}.html" target="_blank" rel="noopener noreferrer">${esc(r.prev_label)} 보고서 보기</a>
+    <a class="btn ghost" href="report-${esc(r.cur)}.html" target="_blank" rel="noopener noreferrer">${esc(r.cur_label)} 지금까지</a>
+    ${S.demo ? "" : `<button class="ghost" id="repSend" type="button">📱 지난달 보고서 메일로 받기</button>`}`;
+  if ($("repSend")) $("repSend").onclick = () => busy($("repSend"), async () => {
+    msg("repMsg", "info", "보고서를 만들어 보내는 중… (AI 총평을 쓰면 30초쯤 걸려요)");
+    const d = await api("/api/report/send", {ym: r.prev});
+    msg("repMsg", d.ok ? "ok" : "err", d.ok ? "✅ " + d.title + "를 보냈어요." : "❌ " + d.error);
+  });
+}
+function renderRules(list){
+  $("rulesList").innerHTML = (list || []).map(x => `<div class="rl"><input type="checkbox" id="ru_${x.id}" ${x.on ? "checked" : ""}>
+    <span class="lb">${esc(x.label)}</span>${x.v !== null && x.v !== undefined ? `<input type="text" id="rv_${x.id}" value="${esc(x.v)}" autocomplete="off">` : ""}</div>`).join("");
+}
+
+let PC = [], PSEL = null;
+function renderPaper(p){
+  show("paperNew", !p); show("paperMain", !!p);
+  if (!p) return;
+  $("pHero").innerHTML = `<div class="label">모의 계좌 평가금액 · 시작 ${esc(p.start)}</div>
+    <div class="total">${esc(p.total)} <span class="r ${cls(p.ret_n)}">${esc(p.ret)}</span></div>
+    <div class="sub">${p.month}월 <b class="${cls(p.month_n)}">${esc(p.month_ret)}</b> / 목표 ${esc(p.goal)} ${p.goal_hit ? "· 🎯 이번 달 목표 달성" : (p.need ? `· 남은 ${p.days_left}거래일, 하루 ${esc(p.need)}씩` : "")}</div>
+    <div class="goalbar"><span class="${p.month_n < 0 ? "neg" : ""}" data-w="${Math.max(2, p.goal_w)}"></span></div>
+    <div class="tiny">현금 ${esc(p.cash)} · 목표 금액 ${esc(p.target)} · 월 ${esc(p.goal)}를 1년 이어가면 연 ${esc(p.annual)}</div>`;
+  document.querySelectorAll(".goalbar span[data-w]").forEach(el => { el.style.width = el.dataset.w + "%"; });
+  $("pPos").innerHTML = p.positions.map(x => `<div class="row"><div class="avatar ${x.market === "US" ? "us" : ""}">${esc(x.market)}</div>
+      <div class="grow"><div class="name">${esc(x.name)}</div><div class="meta">${esc(x.q)}주 · 평단 ${esc(x.avg)} · 현재 ${esc(x.last)} · 비중 ${esc(x.weight)}</div></div>
+      <div class="right"><div class="pl ${cls(x.pnl_n)}">${esc(x.pnl)}</div><div class="plr ${cls(x.pnl_n)}">${esc(x.rate)}</div></div></div>`).join("") || '<p class="sub">아직 산 종목이 없어요. 위에서 종목을 찾아 사 보세요.</p>';
+  $("pTrades").innerHTML = p.trades.map((t, i) => `<div class="rz"><span>${esc(t)}</span><span class="tiny">${esc(p.trade_times[i])}</span></div>`).join("") || '<p class="sub">거래 기록이 없어요.</p>';
+}
+async function paperCall(path, body, btn){
+  return busy(btn, async () => {
+    const d = await api(path, body);
+    if (!d.ok) { msg("pMsg", "err", "❌ " + d.error); return d; }
+    if (d.paper !== undefined) renderPaper(d.paper);
+    return d;
+  });
+}
+$("pCreate").onclick = async () => { const d = await paperCall("/api/paper/reset", {start: $("pStart").value, goal: $("pGoal").value}, $("pCreate")); if (d.ok) msg("pMsg", "ok", "✅ 모의 계좌를 만들었어요. 종목을 찾아 사 보세요."); };
+$("pReset").onclick = async () => { if (!confirm("지금 모의 계좌의 보유·거래 기록을 지우고 새로 시작할까요?")) return; const d = await paperCall("/api/paper/reset", {start: $("pStart2").value, goal: $("pGoal2").value}, $("pReset")); if (d.ok) msg("pMsg", "ok", "✅ 새로 시작했어요."); };
+async function findStock(){
+  const q = $("pQ").value.trim(); if (!q) return;
+  msg("pMsg", "info", "종목을 찾는 중… (처음 한 번은 종목 목록을 받느라 몇 초 걸려요)");
+  const d = await paperCall("/api/paper/search", {q}, $("pFind"));
+  if (!d.ok) return;
+  $("pMsg").className = "msg"; PC = d.items; PSEL = null; show("pSel", false);
+  $("pList").innerHTML = PC.map((x, i) => `<button class="pick" type="button" data-i="${i}">${esc(x.name)}<span class="tiny">${esc(x.symbol)} · ${esc(x.market)} · ${esc(x.price)}${x.held ? " · 보유 중" : ""}</span></button>`).join("") || '<p class="sub">찾는 종목이 없어요. 이름이나 종목코드(005930), 티커(AAPL)로 써 보세요.</p>';
+  document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".pick").forEach(o => o.classList.remove("on")); b.classList.add("on");
+    PSEL = PC[Number(b.dataset.i)]; $("pSelName").textContent = `${PSEL.name} (${PSEL.symbol}) · 현재가 ${PSEL.price}`; show("pSel", true); $("pSize").focus();
+  });
+}
+$("pFind").onclick = findStock;
+$("pQ").onkeydown = e => { if (e.key === "Enter") findStock(); };
+async function paperOrder(side, btn){
+  if (!PSEL) return msg("pMsg", "err", "먼저 종목을 골라 주세요.");
+  const size = $("pSize").value.trim(); if (!size) return msg("pMsg", "err", "수량(10주)이나 금액(50만원), 또는 '전부'를 써 주세요.");
+  const d = await paperCall("/api/paper/order", {side, symbol: PSEL.symbol, name: PSEL.name, market: PSEL.market, size}, btn);
+  if (d.ok) { msg("pMsg", "ok", "✅ " + d.done); $("pSize").value = ""; }
+}
+$("pBuy").onclick = () => paperOrder("BUY", $("pBuy"));
+$("pSell").onclick = () => paperOrder("SELL", $("pSell"));
+
+async function loadDash(){
+  $("heroCard").innerHTML = '<div class="loading">불러오는 중… (주도주·실현손익까지 모으느라 10초쯤 걸려요)</div>';
+  const d = await api("/api/dashboard", {});
+  if (d.ok) { $("dashMsg").className = "msg"; renderDash(d); }
+  else { $("heroCard").innerHTML = ""; msg("dashMsg", "err", "❌ " + d.error); show("heroCard", true); }
+}
+async function refresh(){ S = await api("/api/state"); renderState(); if (S.toss && S.toss.connected) loadDash(); }
+
+$("copyIp").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("ip").textContent.trim());
+$("saveToss").onclick = () => busy($("saveToss"), async () => {
+  const cid = $("cid").value.trim(), sec = $("sec").value.trim();
+  if (!cid || !sec) return msg("tossMsg", "err", "client_id와 client_secret을 둘 다 붙여넣어 주세요.");
+  msg("tossMsg", "info", "토스증권에 연결 중…");
+  const d = await api("/api/toss/save", {client_id: cid, client_secret: sec});
+  if (!d.ok) return msg("tossMsg", "err", "❌ " + d.error);
+  $("sec").value = ""; $("cid").value = ""; msg("tossMsg", "ok", "✅ 연결 성공! 키를 암호화해서 저장했어요.");
+  await refresh();
+});
+$("gmSave").onclick = () => busy($("gmSave"), async () => {
+  const user = $("gmUser").value.trim(), pw = $("gmPass").value, to = $("gmTo").value.trim();
+  if (!user || !pw) return msg("gmMsg", "err", "Gmail 주소와 앱 비밀번호를 넣어주세요.");
+  msg("gmMsg", "info", "테스트 메일을 보내는 중…");
+  const d = await api("/api/gmail/save", {user, app_password: pw, to});
+  if (!d.ok) return msg("gmMsg", "err", "❌ " + d.error);
+  $("gmPass").value = ""; msg("gmMsg", "ok", "✅ " + d.to + "로 테스트 메일을 보냈어요. 핸드폰 Gmail 알림을 확인해 보세요!" + (d.schedule ? "\n⏰ " + d.schedule : "") + (d.agent ? "\n📱 " + d.agent : ""));
+  S = await api("/api/state"); renderState();
+});
+$("gmReset").onclick = () => busy($("gmReset"), async () => { await api("/api/gmail/reset", {}); $("gmMsg").className = "msg"; S = await api("/api/state"); renderState(); });
+function sendNow(btn, box){ return busy(btn, async () => {
+  msg(box, "info", "브리핑을 만들어 보내는 중… (AI 메모를 쓰면 30초쯤 걸려요)");
+  const d = await api("/api/send", {});
+  const sent = d.sent || [], last = sent[sent.length - 1] || "";
+  if (d.ok) msg(box, "ok", "✅ " + sent.join(", ") + (last === "텔레그램" ? "으로" : "로") + " 보냈어요." + (d.warning ? "\n⚠️ " + d.warning : ""));
+  else msg(box, "err", "❌ " + d.error);
+}); }
+$("sendNow").onclick = () => sendNow($("sendNow"), "schMsg");
+$("schOn").onclick = () => busy($("schOn"), async () => {
+  const [h, m] = ($("schTime").value || "07:00").split(":").map(Number);
+  const d = await api("/api/schedule", {enabled: true, hour: h, minute: m, weekdays_only: $("schWeek").checked});
+  if (!d.ok) return msg("schMsg", "err", "❌ " + d.error);
+  S = await api("/api/state"); renderState(); msg("schMsg", "ok", "✅ 매일 " + S.schedule.time + (S.schedule.weekdays_only ? " (평일)" : "") + "에 보낼게요.");
+});
+$("schOff").onclick = () => busy($("schOff"), async () => {
+  const d = await api("/api/schedule", {enabled: false});
+  S = await api("/api/state"); renderState(); msg("schMsg", d.ok ? "ok" : "err", d.ok ? "자동 전송을 껐어요." : "❌ " + d.error);
+});
+$("aiSave").onclick = () => busy($("aiSave"), async () => {
+  const key = $("aiKey").value.trim();
+  if (!key) return msg("aiMsg", "err", "Claude API 키를 붙여넣어 주세요.");
+  msg("aiMsg", "info", "키를 확인하는 중… (요금이 들지 않는 확인이에요)");
+  const d = await api("/api/ai/save", {key});
+  if (!d.ok) return msg("aiMsg", "err", "❌ " + d.error);
+  $("aiKey").value = ""; msg("aiMsg", "ok", "✅ 키를 암호화해서 저장했어요. 내일 아침부터 AI 코멘트가 가요. 바로 보려면 '지금 핸드폰으로 보내기'를 누르세요.");
+  S = await api("/api/state"); renderState();
+});
+$("aiReset").onclick = () => busy($("aiReset"), async () => { await api("/api/ai/reset", {}); msg("aiMsg", "ok", "AI를 껐어요. 규칙 메모로 보내요."); S = await api("/api/state"); renderState(); });
+$("krSave").onclick = () => busy($("krSave"), async () => {
+  const d = await api("/api/kr-watch", {codes: $("krWatch").value});
+  if (!d.ok) return msg("aiMsg", "err", "❌ " + d.error);
+  msg("aiMsg", "ok", "✅ 국장은 " + d.codes + "만 볼게요. 다음 브리핑부터 적용돼요."); S = await api("/api/state"); renderState();
+});
+$("gSave").onclick = () => busy($("gSave"), async () => {
+  const d = await api("/api/goals", {goal: $("gGoal").value, month_limit: $("gMonth").value, stock_limit: $("gStock").value, intraday: $("gIntra").checked,
+    emergency1: $("gE1").value, emergency2: $("gE2").value, emergency_night: $("gNight").checked});
+  if (!d.ok) return msg("gMsg", "err", "❌ " + d.error);
+  msg("gMsg", "ok", "✅ 저장했어요. 다음 브리핑부터 적용돼요."); S = await api("/api/state"); renderState();
+});
+$("rulesSave").onclick = () => busy($("rulesSave"), async () => {
+  const body = {};
+  (S.rules || []).forEach(x => { body[x.id] = {on: $("ru_" + x.id).checked}; if ($("rv_" + x.id)) body[x.id].v = $("rv_" + x.id).value; });
+  const d = await api("/api/rules", {rules: body, journal_on: $("jrOn").checked});
+  if (!d.ok) return msg("rulesMsg", "err", "❌ " + d.error);
+  msg("rulesMsg", "ok", "✅ 규칙을 저장했어요. 다음 매매·브리핑부터 확인해요."); S = await api("/api/state"); renderState();
+});
+$("rmSave").onclick = () => busy($("rmSave"), async () => {
+  const d = await api("/api/roadmap", {target: $("rmT").value, monthly: $("rmM").value});
+  if (!d.ok) return msg("rmMsg", "err", "❌ " + d.error);
+  msg("rmMsg", "ok", "✅ 목표를 저장했어요: " + d.roadmap.target); S = await api("/api/state"); renderState();
+});
+function renderPhone(p){
+  $("phoneOn").checked = !!p.on; show("phoneOnBox", !!p.on);
+  $("phoneQr").innerHTML = p.qr || ""; $("phoneUrl").textContent = p.url || "";
+  if (p.on && !p.agent) msg("phoneMsg", "info", "도우미가 아직 안 켜져 있어요. Gmail을 연결하면 켜지고, 켜진 뒤 1분 안에 핸드폰에서 열려요.");
+  else if (p.on && !p.apk) msg("phoneMsg", "info", "이 폴더에 위젯 앱(APK)이 없어요. 새 버전 압축 파일에 같이 들어 있어요. 화면 보기는 지금도 돼요.");
+}
+$("phoneOn").onchange = () => busy($("phoneOn"), async () => {
+  const d = await api("/api/phone", {on: $("phoneOn").checked});
+  if (!d.ok) return msg("phoneMsg", "err", "❌ " + d.error);
+  renderPhone(d.phone || {}); if (!d.phone.on) $("phoneMsg").className = "msg";
+  if (d.warning) msg("phoneMsg", "err", "⚠️ " + d.warning);
+});
+$("phoneRotate").onclick = () => busy($("phoneRotate"), async () => {
+  if (!confirm("새 링크를 만들까요? 핸드폰·위젯은 새 QR로 다시 연결해야 해요.")) return;
+  const d = await api("/api/phone/rotate", {}); renderPhone(d.phone || {}); msg("phoneMsg", "ok", "✅ 새 링크를 만들었어요. 예전 링크는 이제 안 열려요.");
+});
+$("widgetOn").onchange = async () => { await api("/api/widget", {on: $("widgetOn").checked}); msg("wMsg", "ok", $("widgetOn").checked ? "다음 브리핑부터 위젯 라벨을 붙여요." : "위젯 라벨을 붙이지 않아요."); };
+$("newsOn").onchange = async () => { await api("/api/news", {on: $("newsOn").checked}); msg("aiMsg", "ok", $("newsOn").checked ? "내 종목 뉴스·커뮤니티를 찾을게요." : "내 종목 뉴스·커뮤니티를 찾지 않아요 (종목 이름·티커를 밖으로 보내지 않음)."); };
+$("changeKey").onclick = () => { show("onboard", true); $("onboard").scrollIntoView({behavior: "smooth"}); };
+$("openDir").onclick = () => api("/api/open-folder", {});
+$("wipe").onclick = () => busy($("wipe"), async () => {
+  if (!confirm("저장된 토스 키, Gmail 연결, Claude 키, 자동 전송을 모두 지울까요?")) return;
+  const d = await api("/api/disconnect", {});
+  msg("secMsg", d.ok ? "ok" : "err", d.ok ? "모두 지웠어요. 토스증권 웹에서 키도 삭제(재발급)하면 가장 안전해요." : "❌ " + d.error);
+  await refresh();
+});
+$("quit").onclick = async () => { await api("/api/quit", {}); document.body.innerHTML = '<main><div class="card"><h2>프로그램을 종료했어요.</h2><p class="sub">이 창을 닫아도 돼요. 자동 전송은 계속 동작해요.</p></div></main>'; };
+setInterval(() => api("/api/ping", {}).catch(() => {}), 60000);
+refresh();
+</script></body></html>

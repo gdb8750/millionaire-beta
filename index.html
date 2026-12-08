@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>100만장자되보기 · 토스증권 계좌를 매일 아침 정리해 주는 AI 애널리스트</title>
+<meta name="description" content="토스증권 계좌를 매일 아침 7시에 Gmail로 정리해 주는 Windows PC 프로그램. 정식 버전과 베타 체험판을 받을 수 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="100만장자되보기">
+<meta property="og:description" content="토스증권 계좌를 매일 아침 7시에 정리해 주는 나만의 AI 애널리스트 · 정식 버전과 베타 체험판">
+<meta property="og:image" content="https://gdb8750.github.io/millionaire-beta/assets/og.png">
+<meta property="og:url" content="https://gdb8750.github.io/millionaire-beta/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#191F28;--body:#4E5968;--muted:#6B7684;--line:#E5E8EB;--bg:#F8F9FB;--card:#FFFFFF;--blue:#3182F6;--blue-text:#1B64DA;--soft:#EDF3FC;--on-blue:#FFFFFF}
+@media (prefers-color-scheme: dark){:root{--ink:#F2F4F6;--body:#C4CAD1;--muted:#9AA3AE;--line:#2E3642;--bg:#111720;--card:#1A212B;--blue:#3182F6;--blue-text:#7DB1FF;--soft:#16243A}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:var(--blue-text);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink)}
+.brand i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--blue);color:var(--on-blue);font-style:normal;font-weight:900;font-size:17px}
+nav a{margin-left:18px;color:var(--body);font-size:15px;font-weight:600}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:64px 0 40px}
+.eyebrow{color:var(--blue-text);font-weight:700;font-size:15px;margin:0 0 10px}
+h1{font-size:52px;line-height:1.15;margin:0 0 16px;letter-spacing:-1px}
+.lead{font-size:18px;color:var(--body);margin:0 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:14px 22px;border-radius:14px;font-weight:700;font-size:16px;background:var(--blue);color:var(--on-blue)}
+.btn:hover{text-decoration:none;filter:brightness(1.06)}
+.btn.ghost{background:var(--soft);color:var(--blue-text)}
+.tiny{font-size:14px;color:var(--muted);margin:14px 0 0}
+.shots{position:relative;min-height:420px}
+.shots .pc{width:88%;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(25,31,40,.12);display:block}
+.shots .phone{position:absolute;right:0;bottom:-12px;width:34%;border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(25,31,40,.18)}
+section{padding:56px 0}
+h2{font-size:32px;margin:0 0 8px;letter-spacing:-.5px}
+.sub{color:var(--body);margin:0 0 28px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.card h3{font-size:18px;margin:0 0 6px}
+.card p{margin:0;color:var(--body);font-size:15px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+figure a{display:block;height:300px;overflow:hidden;background:#fff}
+figure img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+figcaption{padding:12px 16px;font-weight:700;font-size:15px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dl .card{padding:28px}
+.dl h3{font-size:22px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--blue-text);background:var(--soft);border-radius:999px;padding:3px 10px;margin:0 0 10px}
+.dl ul{margin:14px 0 18px;padding-left:20px;color:var(--body);font-size:15px}
+.dl li{margin:4px 0}
+.need{font-size:14px;color:var(--muted);margin:0 0 18px}
+.install{margin-top:16px;background:var(--soft);border-radius:16px;padding:18px 22px;color:var(--ink);font-size:15px}
+.install b{color:var(--blue-text)}
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+footer p{margin:4px 0}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:36px;gap:28px}
+  h1{font-size:40px}
+  .shots{min-height:0}
+  .grid,.gallery,.safe,.dl{grid-template-columns:1fr}
+  nav a{margin-left:12px;font-size:14px}
+  figure a{height:260px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./"><i>₩</i>100만장자되보기</a>
+  <nav><a href="#features">기능</a><a href="#screens">화면</a><a href="#download">다운로드</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div>
+    <p class="eyebrow">Windows PC 프로그램 · v2.4</p>
+    <h1>100만장자되보기</h1>
+    <p class="lead">토스증권 계좌를 매일 아침 7시에 정리해 Gmail로 보내 주는 나만의 AI 애널리스트예요. 어제 무슨 일이 있었는지, 그래서 내 계좌가 왜 움직였는지부터 알려 줘요.</p>
+    <div class="btns">
+      <a class="btn" href="demo/">웹에서 체험판 보기</a>
+      <a class="btn ghost" href="#download">다운로드</a>
+    </div>
+    <p class="tiny">주문 기능은 없어요 · 키는 내 PC에만 저장해요</p>
+  </div>
+  <div class="shots">
+    <img class="pc" src="assets/pc.png" alt="PC 화면: 계좌 요약과 3분 둘러보기 (체험판 가상 계좌)">
+    <img class="phone" src="assets/mail.png" alt="핸드폰 Gmail로 받은 아침 브리핑 메일 (체험판 가상 계좌)">
+  </div>
+</div>
+
+<section id="features">
+  <h2>기능</h2>
+  <p class="sub">아침 메일 한 통에서 시작해, 위험 알림과 투자 습관까지 챙겨요.</p>
+  <div class="grid">
+    <div class="card"><h3>아침 7시 브리핑 메일</h3><p>맨 위 ‘어제 한눈에’ 몇 문장만 읽어도 밤사이 미장, 어제 코스피, 달러, 내 계좌를 알 수 있어요.</p></div>
+    <div class="card"><h3>위험할 때 먼저 알림</h3><p>이번 달 −5%, 종목 −8% 손실 한도와 하루 −5%·−8% 비상 알림. 도우미가 10분마다 살펴요.</p></div>
+    <div class="card"><h3>내 투자 규칙 · 매매일지</h3><p>매매마다 내 규칙을 지켰는지 확인하고, “왜 샀어요?”를 물어 30일 뒤 채점해요.</p></div>
+    <div class="card"><h3>100만장자 로드맵</h3><p>100만 달러까지 진행률과 도착 예상을 목표·실제·보수적 세 가지 속도로 보여 줘요.</p></div>
+    <div class="card"><h3>세금 코치 · 월간 보고서</h3><p>해외주식 양도세 추정과 절세 제안, 매달 1일에는 지난달을 펀드 보고서처럼 정리해요.</p></div>
+    <div class="card"><h3>핸드폰에서도</h3><p>메일 답장 한 줄로 조작하고, 집 와이파이에서는 홈 화면 위젯으로 계좌를 봐요.</p></div>
+  </div>
+</section>
+
+<section id="screens">
+  <h2>화면</h2>
+  <p class="sub">모두 베타 체험판의 가상 계좌(엽 컴퍼니 체험 계좌) 화면이에요. 누르면 크게 보여요.</p>
+  <div class="gallery">
+    <figure><a href="assets/emergency.png"><img src="assets/emergency.png" alt="하루 비상 알림 메일" loading="lazy"></a><figcaption>하루 비상 알림</figcaption></figure>
+    <figure><a href="assets/journal.png"><img src="assets/journal.png" alt="매매일지 카드" loading="lazy"></a><figcaption>자동 매매일지</figcaption></figure>
+    <figure><a href="assets/report.png"><img src="assets/report.png" alt="월간 운용 보고서" loading="lazy"></a><figcaption>월간 운용 보고서</figcaption></figure>
+    <figure><a href="assets/roadmap.png"><img src="assets/roadmap.png" alt="100만장자 로드맵 카드" loading="lazy"></a><figcaption>100만장자 로드맵</figcaption></figure>
+    <figure><a href="assets/tax.png"><img src="assets/tax.png" alt="연말 세금 코치 카드" loading="lazy"></a><figcaption>연말 세금 코치</figcaption></figure>
+    <figure><a href="assets/mail.png"><img src="assets/mail.png" alt="아침 브리핑 메일" loading="lazy"></a><figcaption>아침 브리핑 메일</figcaption></figure>
+  </div>
+</section>
+
+<section id="download">
+  <h2>다운로드</h2>
+  <p class="sub">Windows 10·11에서 설치 없이 실행해요.</p>
+  <div class="dl">
+    <div class="card">
+      <p class="tag">정식 버전</p>
+      <h3>내 계좌로 매일 아침 브리핑</h3>
+      <ul>
+        <li>100만장자되보기.exe</li>
+        <li>안드로이드 홈 화면 위젯 앱 (APK)</li>
+        <li>사용설명서</li>
+      </ul>
+      <p class="need">필요한 것: 토스증권 Open API 키(조회용), Gmail 앱 비밀번호, (선택) Claude API 키</p>
+      <a class="btn" href="download/Millionaire-windows.zip" download>정식 버전 받기 · 약 19MB</a>
+    </div>
+    <div class="card">
+      <p class="tag">베타 체험판</p>
+      <h3>키 없이 가상 계좌로 둘러보기</h3>
+      <ul>
+        <li>가상의 ‘엽 컴퍼니 체험 계좌’로 모든 화면과 메일 미리보기</li>
+        <li>증권사·메일·AI·인터넷에 연결하지 않아요</li>
+        <li>모의투자, 규칙 바꾸기, 매매일지 적기도 해 볼 수 있어요</li>
+      </ul>
+      <div class="btns">
+        <a class="btn" href="download/Millionaire-beta-windows.zip" download>체험판 받기 · 약 7MB</a>
+        <a class="btn ghost" href="demo/">웹에서 바로 보기</a>
+      </div>
+    </div>
+  </div>
+  <div class="install"><b>실행하는 법</b> · 압축을 풀고 exe를 더블클릭하세요. ‘Windows의 PC 보호’ 창이 뜨면 <b>추가 정보 → 실행</b>을 누르면 돼요. 코드 서명이 없는 개인 프로그램이라 뜨는 창이에요.</div>
+</section>
+
+<section id="safety">
+  <h2>안전 설계</h2>
+  <p class="sub">돈과 관련된 프로그램이라 안전을 가장 먼저 생각했어요.</p>
+  <div class="safe">
+    <div class="card"><h3>조회만 해요</h3><p>토스증권 Open API의 조회 기능만 써요. 주문·정정·취소 기능은 프로그램에 없어요.</p></div>
+    <div class="card"><h3>키는 내 PC에만</h3><p>키와 기록은 Windows 계정 암호화(DPAPI)로 이 PC에만 저장해요. 따로 서버가 없어요.</p></div>
+    <div class="card"><h3>집 안에서만 열려요</h3><p>PC 화면은 이 컴퓨터에서만, 핸드폰 보기는 집 와이파이와 비밀 링크로만 열려요.</p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>정보 제공용 프로그램이며 투자 권유가 아니에요. 세금 계산은 추정치이니 신고 전에 증권사 계산기나 홈택스로 확인하세요.</p>
+  <p>© 2026 엽 컴퍼니 · <a href="https://github.com/gdb8750/millionaire-beta">GitHub 저장소</a></p>
+</div></footer>
+</body>
+</html>
